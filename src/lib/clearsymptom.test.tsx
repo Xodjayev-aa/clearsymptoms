@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MODULES, moduleById } from '../data/modules';
 import { MEDICAL_DISCLAIMER } from './disclaimer';
@@ -105,16 +105,16 @@ describe('Patient vs Medical Student mode rendering', () => {
     fireEvent.click(screen.getByRole('button', { name: /MYTH — debunk it/i }));
     expect(screen.getByText(/What Clinical Evidence Says/i)).toBeInTheDocument();
     expect(screen.getByText(/When to Seek Immediate Care/i)).toBeInTheDocument();
-    expect(screen.getByText(/Safe At-Home Care/i)).toBeInTheDocument();
+    expect(screen.getByText(/Safe Home Care/i)).toBeInTheDocument();
     expect(screen.queryByText(/OLDCARTS — Structured/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Key Differential Categories/i)).not.toBeInTheDocument();
     // student hint is shown instead
-    expect(screen.getByText(/Medical students: switch to/i)).toBeInTheDocument();
+    expect(screen.getByText(/Med students: switch to/i)).toBeInTheDocument();
   });
 
   it('Student mode: reveals OLDCARTS, differentials, clinical reasoning', () => {
     render(<ModuleDetail module={m} mode="student" onClose={() => {}} onResearch={() => {}} onAddToPrep={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /TRUE — it’s real/i }));
+    fireEvent.click(screen.getByRole('button', { name: /True — it is real/i }));
     expect(screen.getByText(/OLDCARTS — Structured History-Taking Prompts/i)).toBeInTheDocument();
     expect(screen.getByText('O — Onset')).toBeInTheDocument();
     expect(screen.getByText('L — Location')).toBeInTheDocument();
@@ -264,7 +264,7 @@ describe('Visual overhaul: favicon, fonts & taxonomy', () => {
     const cats = SYSTEM_CATEGORIES.map((c) => c.id);
     const regions = BODY_REGIONS.map((r) => r.id);
     expect(cats).toEqual(['Neurological', 'Cardio & Chest', 'First Aid & Myths', 'General & Fatigue', 'Infectious & ENT']);
-    expect(regions).toEqual(['Head & Neuro', 'Chest & Breathing', 'Stomach & Digestion', 'Skin & First Aid', 'Whole Body / Energy']);
+    expect(regions).toEqual(['Head & Neuro', 'Chest & Breathing', 'Digestive', 'Skin & First Aid', 'Whole Body']);
     for (const m of MODULES) {
       expect(cats).toContain(m.systemCategory);
       expect(regions).toContain(m.bodyRegion);
@@ -297,7 +297,7 @@ describe('Myth Buster interactive reveal', () => {
   it('evidence-backed claim rewards a TRUE guess', () => {
     const m = moduleById('dehydration-ors')!;
     render(<MythBusterCard module={m} />);
-    fireEvent.click(screen.getByRole('button', { name: /TRUE — it’s real/i }));
+    fireEvent.click(screen.getByRole('button', { name: /True — it is real/i }));
     expect(screen.getByText('Evidence-Backed')).toBeInTheDocument();
     expect(screen.getByText(/You called it/i)).toBeInTheDocument();
   });
@@ -336,8 +336,8 @@ describe('Live Doctor Visit Sheet drawer', () => {
     expect(preview().textContent).toContain('No symptom selected');
 
     // Add first symptom via its card button
-    fireEvent.click(screen.getAllByRole('button', { name: /\+ Add to sheet/i })[0]);
-    expect(preview().textContent).toContain('•');
+    fireEvent.click(screen.getAllByRole('button', { name: /Add .* to sheet/i })[0]);
+    expect(preview().textContent).toContain('Unexplained dizziness');
     expect(preview().textContent).not.toContain('No symptom selected');
 
     const slider = screen.getByLabelText(/Severity 1 to 10/i);
@@ -345,9 +345,60 @@ describe('Live Doctor Visit Sheet drawer', () => {
     expect(preview().textContent).toContain('8 / 10');
 
     // Export controls present in drawer
-    expect(screen.getByRole('button', { name: /PDF Export/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Copy for Doctor/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Export PDF/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy Summary/i })).toBeInTheDocument();
     // Disclaimer inside the sheet preview/export text
     expect(preview().textContent).toContain('NOT a medical diagnosis');
+  });
+});
+
+describe('Luxury redesign: zero emojis, theme toggle & clinical modal', () => {
+  it('no emoji or pictograph symbols remain in production source', () => {
+    const root = resolve(process.cwd(), 'src');
+    const files: string[] = [];
+    const collect = (d: string) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const full = `${d}/${e.name}`;
+        if (e.isDirectory()) collect(full);
+        else if (/\.(ts|tsx)$/.test(e.name) && !e.name.includes('.test.')) files.push(full);
+      }
+    };
+    collect(root);
+    expect(files.length).toBeGreaterThan(10);
+    const pictographs = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2500}-\u{25FF}\u{2190}-\u{21FF}\u{00D7}\u{00B7}]/u;
+    for (const f of files) {
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(pictographs);
+    }
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('data-theme="dark"');
+  });
+
+  it('dark obsidian default with working light-mode toggle', async () => {
+    render(<App />);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: /Switch to light mode/i }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: /Switch to dark mode/i }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('header exposes the 3-tab navigation + segment toggle', () => {
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: 'Explore Symptoms' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'Visit Prep Builder' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'PubMed & FDA Lookup' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button', { name: /Patient \/ Everyday Care/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Medical Student Study Mode \(OLDCARTS\)/i })).toBeInTheDocument();
+  });
+
+  it('clicking a symptom card opens the Clinical Breakdown modal; Escape closes it', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Burn first aid — the butter and ice myth' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/Red-Flag Doctor Warning Signs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Safe Home Care/i)).toBeInTheDocument();
+    expect(screen.getByText(/Add to Doctor Visit Sheet/i)).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

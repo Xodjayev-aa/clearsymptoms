@@ -11,9 +11,9 @@ export type SystemCategory =
 export type BodyRegion =
   | 'Head & Neuro'
   | 'Chest & Breathing'
-  | 'Stomach & Digestion'
+  | 'Digestive'
   | 'Skin & First Aid'
-  | 'Whole Body / Energy';
+  | 'Whole Body';
 
 export interface Oldcarts {
   onset: string;
@@ -53,6 +53,7 @@ export interface SymptomModule {
   };
   pubmedQuery: string;
   drugQuery: string;
+  /** Lucide icon key (see ModuleIcon map) — never an emoji */
   icon: string;
 }
 

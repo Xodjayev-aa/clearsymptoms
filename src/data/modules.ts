@@ -9,19 +9,19 @@ export const CATEGORIES = [
 ] as const;
 
 export const SYSTEM_CATEGORIES: { id: string; label: string; icon: string; blurb: string }[] = [
-  { id: 'Neurological', label: 'Neurological', icon: '🧠', blurb: 'Brain, nerves & sleep signals' },
-  { id: 'Cardio & Chest', label: 'Cardio & Chest', icon: '♥', blurb: 'Heart, chest & breathing' },
-  { id: 'First Aid & Myths', label: 'First Aid & Myths', icon: '⛑', blurb: 'What to do in the first minutes' },
-  { id: 'General & Fatigue', label: 'General & Fatigue', icon: '⚡', blurb: 'Whole-body & energy symptoms' },
-  { id: 'Infectious & ENT', label: 'Infectious & ENT', icon: '🦠', blurb: 'Infections, throat, ear & urine' },
+  { id: 'Neurological', label: 'Neurological', icon: 'Brain', blurb: 'Brain, nerves & sleep signals' },
+  { id: 'Cardio & Chest', label: 'Cardio & Chest', icon: 'HeartPulse', blurb: 'Heart, chest & breathing' },
+  { id: 'First Aid & Myths', label: 'First Aid & Myths', icon: 'Bandage', blurb: 'What to do in the first minutes' },
+  { id: 'General & Fatigue', label: 'General & Fatigue', icon: 'Zap', blurb: 'Whole-body & energy symptoms' },
+  { id: 'Infectious & ENT', label: 'Infectious & ENT', icon: 'Virus', blurb: 'Infections, throat, ear & urine' },
 ];
 
 export const BODY_REGIONS: { id: string; label: string; icon: string; blurb: string }[] = [
-  { id: 'Head & Neuro', label: 'Head & Neuro', icon: '🧠', blurb: 'Headache, dizziness, throat, teeth' },
-  { id: 'Chest & Breathing', label: 'Chest & Breathing', icon: '🫁', blurb: 'Chest pain, cough, allergies' },
-  { id: 'Stomach & Digestion', label: 'Stomach & Digestion', icon: '◍', blurb: 'Gut, heartburn, pelvic & urinary' },
-  { id: 'Skin & First Aid', label: 'Skin & First Aid', icon: '🩹', blurb: 'Burns, rashes, nosebleeds' },
-  { id: 'Whole Body / Energy', label: 'Whole Body / Energy', icon: '✦', blurb: 'Fever, fatigue, joints, back' },
+  { id: 'Head & Neuro', label: 'Head & Neuro', icon: 'Brain', blurb: 'Headache, dizziness, throat, teeth' },
+  { id: 'Chest & Breathing', label: 'Chest & Breathing', icon: 'Wind', blurb: 'Chest pain, cough, allergies' },
+  { id: 'Digestive', label: 'Digestive', icon: 'Salad', blurb: 'Gut, heartburn, pelvic & urinary' },
+  { id: 'Skin & First Aid', label: 'Skin & First Aid', icon: 'Bandage', blurb: 'Burns, rashes, nosebleeds' },
+  { id: 'Whole Body', label: 'Whole Body', icon: 'Sparkles', blurb: 'Fever, fatigue, joints, back' },
 ];
 
 export const MODULES: SymptomModule[] = [
@@ -34,7 +34,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '◎',
+    icon: 'Orbit',
     patientSummary:
       'Feeling lightheaded when you stand, the room spinning, or unsteady walking can have many everyday causes — standing up too fast, dehydration, low blood sugar, missed meals, poor sleep, or a side effect of medicine. It is often brief and settles with rest, fluids, and sitting down. New, repeated, or worsening dizziness deserves a doctor visit because ear, blood-pressure, heart, and nerve causes look similar at first.',
     myth: '“Just drink water and lie flat — dizziness is always dehydration, and spinning means low blood sugar.”',
@@ -85,9 +85,9 @@ export const MODULES: SymptomModule[] = [
         'Posterior circulation TIA/stroke — exclude first in acute presentations',
       ],
       clinicalRedFlagReasoning: [
-        'Focal neurology, dysarthria, ataxia, or diplopia → urgent neuroimaging pathway, do not attribute to ear.',
-        'Exertional presyncope, palpitations, chest pain → cardiac syncope work-up.',
-        'Unilateral hearing loss with vertigo → retrocochlear pathology until proven otherwise.',
+        'Focal neurology, dysarthria, ataxia, or diplopia — urgent neuroimaging pathway, do not attribute to ear.',
+        'Exertional presyncope, palpitations, chest pain — cardiac syncope work-up.',
+        'Unilateral hearing loss with vertigo — retrocochlear pathology until proven otherwise.',
       ],
       historyPearls: [
         'Dix-Hallpike and orthostatic vitals discriminate more than the word “dizzy.”',
@@ -103,10 +103,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Night sweats & fatigue',
     category: 'Body signals & pain',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '☾',
+    icon: 'Moon',
     patientSummary:
       'Waking drenched in sweat at night or feeling drained for weeks has many possible explanations — a warm room, fever, hormonal changes, stress, poor sleep, thyroid or blood-sugar problems, infections, or medicines. One hot night is common. Repeated drenching sweats with weight loss, fever, or swollen glands should be checked promptly rather than slept off for months.',
     myth: '“Night sweats mean menopause or a detox problem — just change your sheets and take a cleanse.”',
@@ -155,8 +155,8 @@ export const MODULES: SymptomModule[] = [
         'Autoimmune / inflammatory disease',
       ],
       clinicalRedFlagReasoning: [
-        'B-symptoms (fever, drenching sweats, >10% weight loss) → malignancy/infection work-up.',
-        'Fatigue + pallor/bruising → anemia/hematologic evaluation.',
+        'B-symptoms (fever, drenching sweats, >10% weight loss) — malignancy/infection work-up.',
+        'Fatigue + pallor/bruising — anemia/hematologic evaluation.',
       ],
       historyPearls: [
         'Quantify sweats (“change sheets” = drenching) — vague “sweaty” has low specificity.',
@@ -175,7 +175,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Chest & Breathing',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '♥',
+    icon: 'HeartPulse',
     patientSummary:
       'A sharp pain you can point to, that changes when you press the ribs or breathe in, often comes from the chest wall, a strained muscle, or inflammation where ribs meet cartilage. Heart pain more often feels like pressure, squeezing, or heaviness in the centre of the chest, may spread to arm, jaw, or back, and can come with sweating, nausea, or breathlessness. The overlap is real — when in doubt, treat new chest pain as urgent and get checked the same day.',
     myth: '“If you can press it and it hurts, it cannot be your heart — and sharp pain is always harmless.”',
@@ -223,8 +223,8 @@ export const MODULES: SymptomModule[] = [
         'GERD / esophageal spasm; pericarditis',
       ],
       clinicalRedFlagReasoning: [
-        'Exertional pressure + diaphoresis/nausea → ACS until excluded, regardless of tenderness.',
-        'Pleuritic pain + tachycardia/hypoxia/leg symptoms → PE pathway.',
+        'Exertional pressure + diaphoresis/nausea — ACS until excluded, regardless of tenderness.',
+        'Pleuritic pain + tachycardia/hypoxia/leg symptoms — PE pathway.',
       ],
       historyPearls: [
         'Ask explicitly about exertional threshold and crescendo pattern (unstable angina).',
@@ -243,7 +243,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '⚡',
+    icon: 'Zap',
     patientSummary:
       'A headache that explodes to maximum intensity in seconds to a minute, or feels unlike any headache you have had before, is treated as an emergency until proven otherwise. Migraine is common and usually builds gradually, but a sudden thunderclap headache can be caused by bleeding around the brain or other serious problems. Do not just take a painkiller and sleep it off.',
     myth: '“The worst headache just needs a strong painkiller, dark room, and sleep — waking up fine means it was migraine.”',
@@ -291,8 +291,8 @@ export const MODULES: SymptomModule[] = [
         'Migraine (including first presentation) — diagnosis of exclusion acutely',
       ],
       clinicalRedFlagReasoning: [
-        'Thunderclap → emergent CT/CTA pathway even if improving.',
-        'Fever + neck stiffness/petechiae → meningitis empiric pathway, do not delay antibiotics for LP if indicated.',
+        'Thunderclap — emergent CT/CTA pathway even if improving.',
+        'Fever + neck stiffness/petechiae — meningitis empiric pathway, do not delay antibiotics for LP if indicated.',
       ],
       historyPearls: [
         'SNNOOP10 red-flag screen is a structured shortcut for secondary headache.',
@@ -311,7 +311,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '✋',
+    icon: 'Hand',
     patientSummary:
       'Pins-and-needles after sleeping on an arm usually settles in minutes as blood flow and nerve pressure normalize. Persistent tingling — one hand, both hands, specific fingers, or with weakness, dropping objects, or neck pain — has different causes: a pinched wrist nerve (carpal tunnel), neck nerve irritation, vitamin B12 or thyroid problems, diabetes, or medicine effects. Pattern matters more than the word “tingling.”',
     myth: '“Tingling always means poor circulation — shake your hands and take a circulation vitamin.”',
@@ -360,8 +360,8 @@ export const MODULES: SymptomModule[] = [
         'Central: TIA/stroke if sudden with other deficits',
       ],
       clinicalRedFlagReasoning: [
-        'Sudden focal deficit → stroke pathway regardless of “just tingling.”',
-        'Progressive symmetric neuropathy → systemic/metabolic work-up, gait and proprioception exam.',
+        'Sudden focal deficit — stroke pathway regardless of “just tingling.”',
+        'Progressive symmetric neuropathy — systemic/metabolic work-up, gait and proprioception exam.',
       ],
       historyPearls: [
         'Flick sign and nocturnal symptoms raise carpal tunnel probability.',
@@ -380,7 +380,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Skin & First Aid',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '🔥',
+    icon: 'Flame',
     patientSummary:
       'For a minor kitchen burn, cool (not icy) running water promptly is the single most helpful first step. Butter traps heat, can infect the burn, and makes hospital assessment harder. Ice can damage skin further and worsen injury. Gentle cooling, covering loosely with a clean dressing, and pain relief are the evidence-based basics for small superficial burns.',
     myth: '“Put butter, toothpaste, or ice on a burn immediately — it seals and soothes it.”',
@@ -448,7 +448,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '💊',
+    icon: 'Pill',
     patientSummary:
       'Most sore throats are caused by viruses, and antibiotics do not kill viruses. Unnecessary antibiotics cause side effects like diarrhoea and rash, disrupt gut bacteria, and drive antibiotic resistance that makes real bacterial infections harder to treat. Some sore throats are bacterial (for example strep throat) and do need antibiotics — a clinician can test and decide rather than guessing.',
     myth: '“A bad sore throat always needs antibiotics, and taking leftover antibiotics early prevents complications.”',
@@ -495,11 +495,11 @@ export const MODULES: SymptomModule[] = [
         'Epiglottitis (airway emergency, esp. children)',
       ],
       clinicalRedFlagReasoning: [
-        'Stridor, drooling, tripod posture → airway emergency.',
+        'Stridor, drooling, tripod posture — airway emergency.',
         'Centor/McIsaac scoring + testing stewardship, not empiric antibiotics for all.',
       ],
       historyPearls: [
-        'Absence of cough + fever + exudate + tender nodes ↑ GAS probability.',
+        'Absence of cough + fever + exudate + tender nodes raises GAS probability.',
         'Counsel on resistance and adverse effects as part of shared decision-making.',
       ],
     },
@@ -515,7 +515,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Skin & First Aid',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '🩸',
+    icon: 'Droplets',
     patientSummary:
       'When a nosebleed starts, lean slightly forward, pinch the soft part of your nose, and breathe through your mouth for 10–15 minutes. Tilting your head back sends blood down your throat, which can cause nausea or vomiting and hides how much blood you are losing. Most nosebleeds stop with correct pressure; bleeding that will not stop needs medical care.',
     myth: '“Tilt your head back, swallow the blood, and stuff tissue up your nose.”',
@@ -563,8 +563,8 @@ export const MODULES: SymptomModule[] = [
         'Local: rhinitis, trauma, tumor (recurrent unilateral)',
       ],
       clinicalRedFlagReasoning: [
-        'Posterior bleed with blood in throat despite pinching → ENT/emergency pathway.',
-        'Recurrent unilateral epistaxis in older adults → nasopharyngeal pathology exclusion.',
+        'Posterior bleed with blood in throat despite pinching — ENT/emergency pathway.',
+        'Recurrent unilateral epistaxis in older adults — nasopharyngeal pathology exclusion.',
       ],
       historyPearls: [
         'Medication history (warfarin, DOACs, clopidogrel, NSAIDs, nasal steroids technique) is decisive.',
@@ -580,10 +580,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Dehydration & ORS',
     category: 'Everyday comfort',
     systemCategory: 'Infectious & ENT',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'backed',
     verdictLabel: 'Evidence-Backed',
-    icon: '💧',
+    icon: 'GlassWater',
     patientSummary:
       'When vomiting or diarrhoea drains fluids, oral rehydration solution (ORS) — water with the right balance of salt and sugar — helps you absorb fluid better than water alone. Signs you need fluids include thirst, dark urine, dry mouth, and urinating less often. Small frequent sips beat large gulps when your stomach is upset. Severe dehydration still needs urgent care.',
     myth: '“Just chug plain water, or clear soda/jelly is enough — hydration is only needed if you feel very thirsty.”',
@@ -631,8 +631,8 @@ export const MODULES: SymptomModule[] = [
         'DKA / hyperglycemia osmotic diuresis',
       ],
       clinicalRedFlagReasoning: [
-        'Hypovolemia signs + inability to absorb oral fluids → IV resuscitation pathway.',
-        'Bloody diarrhoea + fever → bacterial/inflammatory work-up, not blind antimotility agents.',
+        'Hypovolemia signs + inability to absorb oral fluids — IV resuscitation pathway.',
+        'Bloody diarrhoea + fever — bacterial/inflammatory work-up, not blind antimotility agents.',
       ],
       historyPearls: [
         'Urine output and thirst are bedside severity markers families recognize.',
@@ -648,10 +648,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Fever',
     category: 'Body signals & pain',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🌡',
+    icon: 'Thermometer',
     patientSummary:
       'Fever is your body raising its thermostat to fight infection — the number alone matters less than how ill you feel and what else is present. Many adult fevers from colds settle in a few days with rest and fluids. Fever with stiffness, rash, breathing difficulty, confusion, dehydration, or a pattern that lasts beyond a few days needs medical assessment. Cold sponges and alcohol rubs are not recommended.',
     myth: '“Bring the fever down at all costs with cold baths and alcohol rubs, or fever always means serious infection.”',
@@ -699,8 +699,8 @@ export const MODULES: SymptomModule[] = [
         'Non-infectious: drug fever, autoimmune, malignancy',
       ],
       clinicalRedFlagReasoning: [
-        'Fever + neck stiffness/petechiae/confusion → meningitis pathway same hour.',
-        'Persistent fever without source → structured FUO approach after initial assessment.',
+        'Fever + neck stiffness/petechiae/confusion — meningitis pathway same hour.',
+        'Persistent fever without source — structured FUO approach after initial assessment.',
       ],
       historyPearls: [
         'Ask total acetaminophen intake — duplicate therapy is a common toxicity trap.',
@@ -716,10 +716,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Back pain',
     category: 'Body signals & pain',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '🦴',
+    icon: 'PersonStanding',
     patientSummary:
       'Most sudden low back pain from muscle strain improves faster if you keep moving gently rather than staying in bed for days. Short rest (a day or two) for severe pain is fine, but prolonged bed rest weakens muscles and stiffens the back. Walking, heat or cold for comfort, and avoiding heavy twisting/lifting usually help. Back pain with leg weakness, bladder changes, or fever needs urgent assessment.',
     myth: '“Stay in bed until the pain is completely gone, and always get a scan to see the damage.”',
@@ -768,8 +768,8 @@ export const MODULES: SymptomModule[] = [
         'Inflammatory: axial spondyloarthritis',
       ],
       clinicalRedFlagReasoning: [
-        'Saddle anesthesia + bladder dysfunction → emergent MRI/surgical pathway.',
-        'Fever + IV drug use/diabetes + severe localized pain → spinal infection work-up.',
+        'Saddle anesthesia + bladder dysfunction — emergent MRI/surgical pathway.',
+        'Fever + IV drug use/diabetes + severe localized pain — spinal infection work-up.',
       ],
       historyPearls: [
         'Screen red flags explicitly and document; they change imaging decisions.',
@@ -788,7 +788,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Chest & Breathing',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '🤧',
+    icon: 'Wind',
     patientSummary:
       'There is no good evidence you should starve a cold or force-feed a fever. Eat and drink as tolerated — fluids matter most when fever or a stuffy nose reduces appetite. Most colds resolve in 7–10 days; cough can linger a few weeks. Antibiotics and vitamin megadoses do not cure viral colds. Honey in warm tea can soothe a cough for adults and children over 12 months.',
     myth: '“Starve a cold, feed a fever — and megadose vitamin C cuts a cold short.”',
@@ -836,8 +836,8 @@ export const MODULES: SymptomModule[] = [
         'Pertussis if paroxysmal cough with whoop/post-tussive vomiting',
       ],
       clinicalRedFlagReasoning: [
-        'Focal chest signs + fever + breathlessness → pneumonia pathway.',
-        'Cough >8 weeks → chronic cough algorithm (asthma, reflux, ACE inhibitor, smoking).',
+        'Focal chest signs + fever + breathlessness — pneumonia pathway.',
+        'Cough >8 weeks — chronic cough algorithm (asthma, reflux, ACE inhibitor, smoking).',
       ],
       historyPearls: [
         'Sputum color alone does not diagnose bacterial infection.',
@@ -853,10 +853,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Heartburn',
     category: 'Everyday comfort',
     systemCategory: 'Cardio & Chest',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🔥',
+    icon: 'FlameKindling',
     patientSummary:
       'Heartburn is a burning discomfort behind the breastbone after meals, lying flat, or bending — often triggered by large/spicy/fatty meals, alcohol, caffeine, smoking, or late eating. Occasional heartburn eases with smaller evening meals, not lying down soon after eating, and avoiding personal triggers. Baking soda water neutralizes acid briefly but brings sodium load and rebound acid, and frequent heartburn can injure the food pipe — both need a better plan.',
     myth: '“Baking soda water daily fixes reflux, and heartburn is always just indigestion.”',
@@ -884,7 +884,7 @@ export const MODULES: SymptomModule[] = [
       'Heartburn most days for weeks despite trigger changes.',
     ],
     seeDoctorSoon: [
-      'Symptoms >2× weekly, or needing antacids most days.',
+      'Symptoms >2x weekly, or needing antacids most days.',
       'Hoarseness, chronic cough, or wheeze possibly reflux-related.',
     ],
     student: {
@@ -904,8 +904,8 @@ export const MODULES: SymptomModule[] = [
         'Eosinophilic esophagitis if dysphagia/atopy',
       ],
       clinicalRedFlagReasoning: [
-        'Dysphagia + weight loss/anemia → urgent upper GI evaluation.',
-        'Exertional pressure physiology → cardiac pathway before attributing to reflux.',
+        'Dysphagia + weight loss/anemia — urgent upper GI evaluation.',
+        'Exertional pressure physiology — cardiac pathway before attributing to reflux.',
       ],
       historyPearls: [
         'NSAID/alcohol/smoking/weight/obesity history shapes both cause and counseling.',
@@ -924,7 +924,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '☾',
+    icon: 'BedDouble',
     patientSummary:
       'Short-term poor sleep after stress, travel, illness, or schedule change is common. Melatonin supplements are often marketed as sleeping pills, but they mainly nudge sleep timing and help jet lag circadian shifts more than chronic insomnia — and products vary widely in dose quality. CBT-I (cognitive behavioral therapy for insomnia), regular wake times, daylight, exercise, and limiting naps/caffeine/alcohol have stronger evidence for lasting improvement.',
     myth: '“Melatonin knocks you out like a sleeping pill, and a higher dose always works better.”',
@@ -973,8 +973,8 @@ export const MODULES: SymptomModule[] = [
         'Circadian rhythm disorders',
       ],
       clinicalRedFlagReasoning: [
-        'Witnessed apneas + resistant hypertension → sleep study pathway.',
-        'Reduced need for sleep with elevated mood → mania screen.',
+        'Witnessed apneas + resistant hypertension — sleep study pathway.',
+        'Reduced need for sleep with elevated mood — mania screen.',
       ],
       historyPearls: [
         'Two-week sleep diary beats retrospective recall for phenotyping insomnia.',
@@ -993,7 +993,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Skin & First Aid',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '◍',
+    icon: 'Bandage',
     patientSummary:
       'Hives are raised, itchy welts that come and go within hours, often triggered by infections, foods, medicines, pressure, or heat. Many rashes settle with moisturizer, avoiding scratching and new irritants, and antihistamines for itch. A rash with swelling of lips/tongue, breathing trouble, blistering, skin pain, fever, or purple spots that do not fade under pressure needs urgent care — those patterns suggest allergy emergencies or serious illness.',
     myth: '“Any itchy rash just needs steroid cream and antihistamine — if you can breathe, it cannot be serious.”',
@@ -1042,8 +1042,8 @@ export const MODULES: SymptomModule[] = [
         'Scabies if burrows + nocturnal itch + contacts itchy',
       ],
       clinicalRedFlagReasoning: [
-        'Mucosal erosions + skin pain/blistering → emergency dermatology, stop culprit drug.',
-        'Non-blanching purpura + fever → meningococcal pathway.',
+        'Mucosal erosions + skin pain/blistering — emergency dermatology, stop culprit drug.',
+        'Non-blanching purpura + fever — meningococcal pathway.',
       ],
       historyPearls: [
         'Photograph lesions — urticaria morphology is transient and hard to recall.',
@@ -1059,10 +1059,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Stomach flu',
     category: 'Infections & medicines',
     systemCategory: 'Infectious & ENT',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '◎',
+    icon: 'Virus',
     patientSummary:
       '“Stomach flu” is usually viral gastroenteritis, not influenza. The strict BRAT diet (bananas, rice, applesauce, toast) is outdated because it is low in nutrients and fluids and often unnecessary. As soon as you can, small frequent sips of oral rehydration solution plus regular light foods as tolerated work better. Antibiotics do not treat viral stomach flu.',
     myth: '“Stick to BRAT foods only, stop all food for days, and take antibiotics to kill stomach flu.”',
@@ -1110,8 +1110,8 @@ export const MODULES: SymptomModule[] = [
         'Surgical abdomen if severe localized pain/distension',
       ],
       clinicalRedFlagReasoning: [
-        'Blood + fever + severe pain → bacterial/inflammatory pathway, stool studies.',
-        'Dehydration in extremes of age → lower IV-fluid threshold.',
+        'Blood + fever + severe pain — bacterial/inflammatory pathway, stool studies.',
+        'Dehydration in extremes of age — lower IV-fluid threshold.',
       ],
       historyPearls: [
         'Quantify losses and urine output — families under-report both.',
@@ -1127,10 +1127,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Joint pain',
     category: 'Body signals & pain',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '⬢',
+    icon: 'Bone',
     patientSummary:
       'Achy knees after activity or a sprained ankle usually needs rest, ice/heat as appropriate, elevation, and gradual movement. A hot, swollen, severely painful single joint — especially with fever — is different: infection inside the joint destroys cartilage quickly and needs same-day care. Joint pain with morning stiffness over 30 minutes, swelling in several joints, or rash needs medical review for inflammatory arthritis.',
     myth: '“All joint pain is wear-and-tear — just take painkillers and push through, swelling included.”',
@@ -1179,8 +1179,8 @@ export const MODULES: SymptomModule[] = [
         'Reactive arthritis post GI/GU infection',
       ],
       clinicalRedFlagReasoning: [
-        'Hot monoarthritis → same-day aspiration before antibiotics where feasible; do not delay if septic.',
-        'Polyarticular swelling + prolonged morning stiffness → early rheumatology referral window.',
+        'Hot monoarthritis — same-day aspiration before antibiotics where feasible; do not delay if septic.',
+        'Polyarticular swelling + prolonged morning stiffness — early rheumatology referral window.',
       ],
       historyPearls: [
         'Morning stiffness >30 min is a single high-yield discriminator for inflammation.',
@@ -1199,7 +1199,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🦷',
+    icon: 'Cross',
     patientSummary:
       'Sensitivity to cold that fades in seconds differs from lingering pain, pain on biting, swelling, or pain that wakes you at night — the latter suggest deep decay, a cracked tooth, or infection around the root. Painkillers and salt-water rinses can bridge to a dentist, but they do not fix the source. Antibiotics help only when infection is spreading or systemic, and still need dental treatment.',
     myth: '“Put aspirin/clove oil on the tooth and take antibiotics — that cures toothache without a dentist.”',
@@ -1247,8 +1247,8 @@ export const MODULES: SymptomModule[] = [
         'Non-odontogenic: sinusitis, TMD, trigeminal neuralgia',
       ],
       clinicalRedFlagReasoning: [
-        'Submandibular/sublingual swelling + drooling → Ludwig angina airway pathway.',
-        'Fever + facial cellulitis → spreading odontogenic infection, admit/IV antibiotics + source control.',
+        'Submandibular/sublingual swelling + drooling — Ludwig angina airway pathway.',
+        'Fever + facial cellulitis — spreading odontogenic infection, admit/IV antibiotics + source control.',
       ],
       historyPearls: [
         'Lingering >30s thermal pain and spontaneous night pain predict irreversible pulpitis.',
@@ -1264,14 +1264,14 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Vaccine reactions',
     category: 'Infections & medicines',
     systemCategory: 'Infectious & ENT',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'backed',
     verdictLabel: 'Evidence-Backed',
-    icon: '💉',
+    icon: 'Syringe',
     patientSummary:
       'A sore arm, tiredness, headache, or low fever for 1–3 days after vaccination is your immune system responding and usually settles with rest, fluids, and comfort measures. Severe symptoms are uncommon but real: signs of a severe allergic reaction (within minutes to hours) need emergency care, and fever that starts later, climbs high, or persists beyond a few days should be assessed — it may be an unrelated infection.',
     myth: '“Vaccines overload the immune system and cause the disease — any fever afterward proves harm.”',
-    mythSourceNote: 'Immune response to vaccines is a tiny fraction of daily antigen exposure; fever ≠ infection caused by vaccine.',
+    mythSourceNote: 'Immune response to vaccines is a tiny fraction of daily antigen exposure; fever is not infection caused by vaccine.',
     reality:
       'Reactogenicity reflects innate immune activation, not vaccine-strain infection with modern vaccines. Benefits of preventing severe disease outweigh common short-lived reactions; serious allergic reactions are rare and treatable when care is sought promptly.',
     realityDetail:
@@ -1315,8 +1315,8 @@ export const MODULES: SymptomModule[] = [
         'Cellulitis at injection site (delayed spreading)',
       ],
       clinicalRedFlagReasoning: [
-        'Airway/breathing compromise post-vaccine → anaphylaxis protocol (IM adrenaline first-line).',
-        'Persistent/high fever beyond expected window → evaluate for alternate source.',
+        'Airway/breathing compromise post-vaccine — anaphylaxis protocol (IM adrenaline first-line).',
+        'Persistent/high fever beyond expected window — evaluate for alternate source.',
       ],
       historyPearls: [
         'Timing is the diagnostic anchor families can report precisely.',
@@ -1332,10 +1332,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Kidney detox myths',
     category: 'Infections & medicines',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'debunked',
     verdictLabel: 'Debunked Myth',
-    icon: '🧪',
+    icon: 'FlaskConical',
     patientSummary:
       'Healthy kidneys filter blood continuously — they do not need juice cleanses, detox teas, or cranberry megadoses to “flush toxins.” Pale-yellow urine with regular urination generally signals adequate hydration. Very dark, scant urine, blood, foam, swelling, or back/flank pain with fever are medical signals, not cleanse indications. Some supplements and NSAID overuse actually harm kidneys.',
     myth: '“Weekly kidney cleanses flush toxins; dark urine always means kidneys are failing and cranberry fixes UTIs.”',
@@ -1384,8 +1384,8 @@ export const MODULES: SymptomModule[] = [
         'Obstruction if anuria/palpable bladder/pain',
       ],
       clinicalRedFlagReasoning: [
-        'Anuria + breathlessness/hyperkalemia signs → emergency AKI pathway.',
-        'Tea-colored urine + muscle pain after exertion → CK, electrolytes, renal protection.',
+        'Anuria + breathlessness/hyperkalemia signs — emergency AKI pathway.',
+        'Tea-colored urine + muscle pain after exertion — CK, electrolytes, renal protection.',
       ],
       historyPearls: [
         'Supplement/herbal inventory is essential — “kidney cleanse” products can be nephrotoxic.',
@@ -1401,10 +1401,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Antibiotic resistance',
     category: 'Infections & medicines',
     systemCategory: 'Infectious & ENT',
-    bodyRegion: 'Whole Body / Energy',
+    bodyRegion: 'Whole Body',
     verdict: 'backed',
     verdictLabel: 'Evidence-Backed',
-    icon: '🦠',
+    icon: 'ShieldAlert',
     patientSummary:
       'Antibiotics kill bacteria, not viruses, and bacteria learn to resist them. Resistance grows when antibiotics are taken unnecessarily, shared, saved for later, or bought over the counter without diagnosis. Modern guidance no longer pushes a fixed “always finish every tablet no matter what” slogan for every infection — courses should be as short as effective and reviewed with the prescriber. The safest rule: take exactly as prescribed, never share, and ask promptly if fever/illness is not improving.',
     myth: '“Finish all antibiotics always, share leftovers with family, and keep some ‘just in case’ — resistance is someone else’s problem.”',
@@ -1452,8 +1452,8 @@ export const MODULES: SymptomModule[] = [
         'Resistant organism / wrong source — reassess diagnosis',
       ],
       clinicalRedFlagReasoning: [
-        'Anaphylaxis signs → stop drug, emergency allergy pathway, document phenotype.',
-        'Severe diarrhoea post-antibiotics → C. difficile testing, infection control.',
+        'Anaphylaxis signs — stop drug, emergency allergy pathway, document phenotype.',
+        'Severe diarrhoea post-antibiotics — C. difficile testing, infection control.',
       ],
       historyPearls: [
         'Phenotype penicillin allergy carefully — most reported allergies tolerate de-labeling pathways.',
@@ -1469,10 +1469,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'Period pain',
     category: 'Body signals & pain',
     systemCategory: 'General & Fatigue',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🌸',
+    icon: 'Flower2',
     patientSummary:
       'Crampy lower-abdominal pain for 1–3 days around periods is common and often eases with heat, gentle movement, and pain relief taken early as directed. Pain that is new, steadily worsening year by year, occurs outside periods, causes fainting/vomiting, or prevents school/work despite treatment is not something to simply endure — endometriosis, fibroids, pelvic infection, and other causes need assessment.',
     myth: '“Severe period pain is always normal — just push through and never take anything.”',
@@ -1520,8 +1520,8 @@ export const MODULES: SymptomModule[] = [
         'Ectopic pregnancy if amenorrhea + pain/bleeding',
       ],
       clinicalRedFlagReasoning: [
-        'Acute one-sided pain + syncope/amenorrhea → ectopic pathway same day.',
-        'Secondary progressive dysmenorrhea → gynecology referral/imaging pathway, not repeated reassurance.',
+        'Acute one-sided pain + syncope/amenorrhea — ectopic pathway same day.',
+        'Secondary progressive dysmenorrhea — gynecology referral/imaging pathway, not repeated reassurance.',
       ],
       historyPearls: [
         'Quantify bleeding (pads/tampons, clots size, flooding) — “heavy” is uninterpretable alone.',
@@ -1537,10 +1537,10 @@ export const MODULES: SymptomModule[] = [
     shortTitle: 'UTI symptoms',
     category: 'Infections & medicines',
     systemCategory: 'Infectious & ENT',
-    bodyRegion: 'Stomach & Digestion',
+    bodyRegion: 'Digestive',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🚻',
+    icon: 'Droplet',
     patientSummary:
       'Burning when urinating, urgency, frequency, and cloudy/foul urine often indicate a urinary tract infection, but kidney stones, dehydration, vaginitis, and sexually transmitted infections can mimic it. Drinking water helps comfort but does not cure bacterial UTI — antibiotics chosen by a clinician (guided by urine testing) do. Fever, back/flank pain, vomiting, or blood in urine suggests kidney involvement and needs prompt care.',
     myth: '“Drink tons of water or cranberry juice and it will flush the infection out — white cells in urine always mean antibiotics.”',
@@ -1589,7 +1589,7 @@ export const MODULES: SymptomModule[] = [
         'Nephrolithiasis',
       ],
       clinicalRedFlagReasoning: [
-        'Fever + flank tenderness + vomiting → pyelonephritis pathway (cultures, imaging if obstructed/septic).',
+        'Fever + flank tenderness + vomiting — pyelonephritis pathway (cultures, imaging if obstructed/septic).',
         'Asymptomatic bacteriuria: treat only in pregnancy/pre-procedure contexts per guidelines.',
       ],
       historyPearls: [
@@ -1609,7 +1609,7 @@ export const MODULES: SymptomModule[] = [
     bodyRegion: 'Chest & Breathing',
     verdict: 'context',
     verdictLabel: 'Context Matters',
-    icon: '🌿',
+    icon: 'Leaf',
     patientSummary:
       'Allergies tend to cause itchy, watery eyes and nose, sneezing fits, and clear mucus that follows pollen, dust, pets, or seasons — without fever. Colds cause sore throat, thicker mucus, body aches, and sometimes low fever over several days, regardless of exposure. Many people have both. Antihistamines and nasal steroid sprays help allergies when used correctly over time; antibiotics do not treat either.',
     myth: '“Green mucus always means bacterial infection needing antibiotics, and allergies never cause cough/fever-like tiredness.”',
@@ -1657,8 +1657,8 @@ export const MODULES: SymptomModule[] = [
         'Anaphylaxis if systemic allergic features',
       ],
       clinicalRedFlagReasoning: [
-        'Wheeze/hypoxia → asthma pathway, not rhinitis treatment alone.',
-        'Persistent >10d, severe onset, or biphasic worsening → bacterial sinusitis criteria.',
+        'Wheeze/hypoxia — asthma pathway, not rhinitis treatment alone.',
+        'Persistent >10d, severe onset, or biphasic worsening — bacterial sinusitis criteria.',
       ],
       historyPearls: [
         'Itch (nose/eyes/palate) is the allergy discriminator patients under-report.',
@@ -1671,9 +1671,9 @@ export const MODULES: SymptomModule[] = [
 ];
 
 export const VERDICT_STYLES: Record<string, { badge: string; label: string }> = {
-  debunked: { badge: 'bg-rose-100 text-rose-800 border-rose-200', label: 'Debunked Myth' },
-  context: { badge: 'bg-amber-100 text-amber-800 border-amber-200', label: 'Context Matters' },
-  backed: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', label: 'Evidence-Backed' },
+  debunked: { badge: 'border-danger/30 bg-danger-soft text-danger', label: 'Debunked Myth' },
+  context: { badge: 'border-warn/30 bg-warn-soft text-warn', label: 'Context Matters' },
+  backed: { badge: 'border-good/30 bg-good-soft text-good', label: 'Evidence-Backed' },
 };
 
 export function moduleById(id: string) {

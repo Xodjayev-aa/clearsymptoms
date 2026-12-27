@@ -1,13 +1,15 @@
 import { useState } from 'react';
+import { BookOpen, Check, ExternalLink, Lock, Pill, RotateCcw, X } from 'lucide-react';
 import type { SymptomModule } from '../types';
 import { VERDICT_STYLES } from '../data/modules';
+import { ModuleIcon } from './ModuleIcon';
 
 type Guess = 'true' | 'myth';
 
-const CONFIDENCE: Record<SymptomModule['verdict'], { pct: number; color: string; note: string }> = {
-  debunked: { pct: 92, color: 'bg-rose-500', note: 'Strong clinical consensus against this claim' },
-  backed: { pct: 88, color: 'bg-emerald-500', note: 'Strongly supported by clinical evidence' },
-  context: { pct: 62, color: 'bg-amber-500', note: 'Evidence is mixed — context decides' },
+const CONFIDENCE: Record<SymptomModule['verdict'], { pct: number; bar: string; note: string }> = {
+  debunked: { pct: 92, bar: 'bg-danger-strong', note: 'Strong clinical consensus against this claim' },
+  backed: { pct: 88, bar: 'bg-good', note: 'Strongly supported by clinical evidence' },
+  context: { pct: 62, bar: 'bg-warn', note: 'Evidence is mixed — context decides' },
 };
 
 interface Props {
@@ -17,9 +19,8 @@ interface Props {
 }
 
 /**
- * Interactive "What Do You Think? True or Myth?" reveal card.
- * The verdict + reality stay hidden until the user commits to a guess
- * (or chooses to reveal without guessing).
+ * Interactive "Test Your Instinct" myth check.
+ * Left: viral claim. Right: medical reality — locked until the user guesses.
  */
 export function MythBusterCard({ module: m, onResearch, compact = false }: Props) {
   const [guess, setGuess] = useState<Guess | null>(null);
@@ -37,7 +38,7 @@ export function MythBusterCard({ module: m, onResearch, compact = false }: Props
       : correctAnswer === 'depends'
         ? 'It depends — that is exactly why clinicians ask follow-up questions.'
         : guess === correctAnswer
-          ? 'You called it. 👏'
+          ? 'You called it.'
           : 'Most people get this one wrong — that is why it spreads.';
 
   const choose = (g: Guess) => { setGuess(g); setRevealed(true); };
@@ -46,114 +47,128 @@ export function MythBusterCard({ module: m, onResearch, compact = false }: Props
   const fdaUrl = `https://api.fda.gov/drug/label.json?search=${encodeURIComponent(`openfda.brand_name:"${m.drugQuery}"`)}&limit=5`;
 
   return (
-    <section
-      aria-label={`Myth Buster: ${m.title}`}
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05)]"
-    >
-      {/* Header strip */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#F8FAFC] px-4 py-2.5">
-        <p className="font-mono text-[11px] font-bold tracking-widest text-teal-800">
-          ⚡ MYTH BUSTER · {m.systemCategory.toUpperCase()}
+    <section aria-label={`Myth check: ${m.title}`} className="overflow-hidden rounded-3xl border border-line bg-surface">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-3">
+        <p className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-widest text-primary-ink">
+          <ModuleIcon iconKey={m.icon} size={14} /> {m.systemCategory.toUpperCase()} / {m.bodyRegion.toUpperCase()}
         </p>
-        <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
-          {m.bodyRegion}
+        <span className="rounded-full border border-line bg-raised px-2.5 py-0.5 font-mono text-[10px] font-semibold text-dim">
+          MYTH CHECK
         </span>
       </div>
 
-      <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-bold tracking-wide text-rose-700">WHAT PEOPLE SAY</p>
-        <blockquote className="mt-1.5 text-[15px] font-medium italic leading-relaxed text-slate-800 sm:text-base">
-          “{m.myth}”
-        </blockquote>
-        <p className="mt-1 text-xs text-slate-500">{m.mythSourceNote}</p>
+      <div className="grid gap-4 p-5 md:grid-cols-2">
+        {/* Viral myth */}
+        <div className="rounded-2xl border border-danger/20 bg-danger-soft p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-extrabold tracking-tight text-danger">What People Say</h3>
+            <span className="flex items-center gap-1 rounded-full bg-danger-strong px-2 py-0.5 text-[10px] font-bold text-white">
+              <X size={11} strokeWidth={3} aria-hidden /> VIRAL CLAIM
+            </span>
+          </div>
+          <blockquote className="mt-2.5 text-[15px] font-medium italic leading-relaxed text-ink">
+            &ldquo;{m.myth}&rdquo;
+          </blockquote>
+          <p className="mt-2 text-xs leading-relaxed text-dim">{m.mythSourceNote}</p>
+        </div>
 
+        {/* Medical reality — locked until reveal */}
         {!revealed ? (
-          <div className="animate-fade-up mt-4">
-            <p className="text-sm font-extrabold text-slate-900">What Do You Think? True or Myth?</p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => choose('true')}
-                className="rounded-xl border-2 border-emerald-600 bg-emerald-50 px-3 py-2.5 text-sm font-extrabold text-emerald-800 transition hover:bg-emerald-600 hover:text-white active:scale-[0.98]"
-              >
-                ✓ TRUE — it’s real
-              </button>
-              <button
-                type="button"
-                onClick={() => choose('myth')}
-                className="rounded-xl border-2 border-rose-500 bg-rose-50 px-3 py-2.5 text-sm font-extrabold text-rose-700 transition hover:bg-rose-600 hover:text-white active:scale-[0.98]"
-              >
-                ✕ MYTH — debunk it
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setRevealed(true)}
-              className="mt-2 text-xs font-semibold text-slate-500 underline decoration-dotted underline-offset-2 hover:text-teal-800"
-            >
-              Reveal the verdict without guessing →
-            </button>
+          <div className="flex flex-col items-start justify-center rounded-2xl border border-dashed border-line-strong bg-raised p-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sunken text-faint">
+              <Lock size={18} aria-hidden />
+            </span>
+            <h3 className="mt-3 font-display text-sm font-extrabold tracking-tight text-dim">Medical Reality</h3>
+            <p className="mt-1 text-sm leading-relaxed text-faint">
+              Locked. Commit to a guess below and the clinical verdict, evidence confidence, and sources reveal instantly.
+            </p>
           </div>
         ) : (
-          <div className="animate-flip-reveal mt-4" role="status">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="animate-flip-reveal rounded-2xl border border-good/25 bg-good-soft p-4" role="status">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-sm font-extrabold tracking-tight text-good">What Clinical Evidence Says</h3>
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${v.badge}`}>{m.verdictLabel}</span>
-              {feedback && <span className="text-[13px] font-bold text-slate-800">{feedback}</span>}
-              {guess && (
-                <span className="font-mono text-[11px] text-slate-500">
-                  you said: <strong className={guess === 'myth' ? 'text-rose-600' : 'text-emerald-700'}>{guess === 'myth' ? 'MYTH' : 'TRUE'}</strong>
-                </span>
-              )}
             </div>
-
-            {/* Confidence bar */}
-            <div className="mt-3">
-              <div className="flex items-center justify-between font-mono text-[10px] font-semibold tracking-wide text-slate-500">
-                <span>EVIDENCE CONFIDENCE</span>
-                <span>{conf.pct}% · {conf.note}</span>
-              </div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={conf.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Evidence confidence">
-                <div className={`confidence-bar-fill h-full rounded-full ${conf.color}`} style={{ width: `${revealed ? conf.pct : 0}%` }} />
-              </div>
-            </div>
-
-            {!compact && (
-              <>
-                <h3 className="mt-4 text-sm font-extrabold text-emerald-900">What Clinical Evidence Says</h3>
-                <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-900">{m.reality}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{m.realityDetail}</p>
-                <p className="mt-2.5 rounded-lg bg-emerald-50 px-3 py-2 text-[13px] leading-relaxed text-emerald-950">
-                  <strong>In everyday terms:</strong> {m.everydayMeaning}
-                </p>
-              </>
-            )}
-            {compact && <p className="mt-2 text-sm leading-relaxed text-slate-600">{m.reality}</p>}
-
-            {/* Citations */}
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-dashed border-slate-200 pt-3">
-              <span className="mr-1 self-center font-mono text-[10px] font-bold tracking-widest text-slate-400">SOURCES:</span>
-              <a href={pubmedUrl} target="_blank" rel="noreferrer" className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-600 hover:text-white">
-                📚 PubMed: {m.pubmedQuery}
-              </a>
-              <a href={fdaUrl} target="_blank" rel="noreferrer" className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-500 hover:text-white">
-                💊 OpenFDA label: {m.drugQuery}
-              </a>
-              {onResearch && (
-                <button type="button" onClick={() => onResearch(m.pubmedQuery)} className="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-teal-600 hover:text-teal-800">
-                  Live lookup in ClearSymptom →
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => { setGuess(null); setRevealed(false); }}
-                className="ml-auto rounded-full px-2 py-1 text-[11px] font-semibold text-slate-400 hover:text-slate-700"
-              >
-                ↺ Try again
-              </button>
-            </div>
+            <p className="mt-2.5 text-[15px] font-semibold leading-relaxed text-ink">{m.reality}</p>
+            {!compact && <p className="mt-1.5 text-sm leading-relaxed text-dim">{m.realityDetail}</p>}
+            <p className="mt-2.5 rounded-xl bg-surface/60 px-3 py-2 text-[13px] leading-relaxed text-dim">
+              <strong className="text-ink">In everyday terms:</strong> {m.everydayMeaning}
+            </p>
           </div>
         )}
       </div>
+
+      {/* Guess controls / reveal */}
+      {!revealed ? (
+        <div className="animate-fade-up border-t border-line px-5 pb-5">
+          <p className="font-display text-[15px] font-extrabold tracking-tight text-ink">
+            Test Your Instinct — What Do You Think? True or Myth?
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <button
+              type="button" onClick={() => choose('true')}
+              className="flex items-center justify-center gap-2 rounded-xl border border-good/40 bg-good-soft px-3 py-3 text-sm font-extrabold text-good transition hover:bg-good hover:text-white active:scale-[0.98]"
+            >
+              <Check size={17} strokeWidth={2.6} aria-hidden /> True — it is real
+            </button>
+            <button
+              type="button" onClick={() => choose('myth')}
+              className="flex items-center justify-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3 py-3 text-sm font-extrabold text-danger transition hover:bg-danger-strong hover:text-white active:scale-[0.98]"
+            >
+              <X size={17} strokeWidth={2.6} aria-hidden /> Myth — debunk it
+            </button>
+          </div>
+          <button
+            type="button" onClick={() => setRevealed(true)}
+            className="mt-2.5 text-xs font-semibold text-faint underline decoration-dotted underline-offset-2 transition hover:text-primary-ink"
+          >
+            Reveal the verdict without guessing
+          </button>
+        </div>
+      ) : (
+        <div className="animate-fade-up border-t border-line px-5 pb-5" role="status">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {feedback && <span className="font-display text-sm font-extrabold text-ink">{feedback}</span>}
+            {guess && (
+              <span className="font-mono text-[11px] text-faint">
+                you said:{' '}
+                <strong className={guess === 'myth' ? 'text-danger' : 'text-good'}>{guess === 'myth' ? 'MYTH' : 'TRUE'}</strong>
+              </span>
+            )}
+          </div>
+
+          <div className="mt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-semibold tracking-wide text-faint">
+              <span>EVIDENCE CONFIDENCE</span>
+              <span>{conf.pct}% / {conf.note}</span>
+            </div>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuenow={conf.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Evidence confidence">
+              <div className={`confidence-bar-fill h-full rounded-full ${conf.bar}`} style={{ width: `${conf.pct}%` }} />
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 font-mono text-[10px] font-bold tracking-widest text-faint">SOURCES:</span>
+            <a href={pubmedUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft px-2.5 py-1 text-[11px] font-bold text-primary-ink transition hover:bg-primary hover:text-white">
+              <BookOpen size={12} aria-hidden /> PubMed: {m.pubmedQuery} <ExternalLink size={11} aria-hidden />
+            </a>
+            <a href={fdaUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-warn/30 bg-warn-soft px-2.5 py-1 text-[11px] font-bold text-warn-ink transition hover:bg-warn hover:text-white">
+              <Pill size={12} aria-hidden /> OpenFDA label: {m.drugQuery} <ExternalLink size={11} aria-hidden />
+            </a>
+            {onResearch && (
+              <button type="button" onClick={() => onResearch(m.pubmedQuery)} className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-bold text-dim transition hover:border-primary hover:text-primary-ink">
+                Live lookup in ClearSymptom
+              </button>
+            )}
+            <button
+              type="button" onClick={() => { setGuess(null); setRevealed(false); }}
+              className="ml-auto flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold text-faint transition hover:text-ink"
+            >
+              <RotateCcw size={12} aria-hidden /> Try again
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

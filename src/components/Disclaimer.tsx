@@ -1,17 +1,16 @@
+import { AlertTriangle } from 'lucide-react';
 import { MEDICAL_DISCLAIMER } from '../lib/disclaimer';
 
-export function DisclaimerBanner({ compact = false }: { compact?: boolean }) {
+/** Slim, refined amber safety notice bar shown directly under the header. */
+export function DisclaimerBanner() {
   return (
-    <div
-      role="alert"
-      aria-label="Medical disclaimer"
-      className={`border-b border-rose-200 bg-rose-50 text-rose-950 ${compact ? 'px-4 py-2' : 'px-4 py-2.5'}`}
-    >
-      <div className="mx-auto flex max-w-[1440px] items-start gap-3">
-        <span aria-hidden className="mt-0.5 shrink-0 rounded-full bg-rose-600 px-2 py-0.5 font-mono text-[10px] font-bold tracking-widest text-white">
-          ⚠ READ FIRST
-        </span>
-        <p className={`${compact ? 'text-xs' : 'text-[13px]'} leading-relaxed`}>{MEDICAL_DISCLAIMER}</p>
+    <div role="alert" aria-label="Medical disclaimer" className="border-b border-warn/25 bg-warn-soft">
+      <div className="mx-auto flex max-w-[1400px] items-center gap-2.5 px-6 py-2">
+        <AlertTriangle size={15} strokeWidth={2.2} className="shrink-0 text-warn" aria-hidden />
+        <p className="text-center text-[12px] leading-snug text-warn-ink sm:text-left">
+          <span className="font-display font-bold">Medical Safety Notice — </span>
+          {MEDICAL_DISCLAIMER.replace('Medical Disclaimer: ', '')}
+        </p>
       </div>
     </div>
   );
@@ -19,9 +18,12 @@ export function DisclaimerBanner({ compact = false }: { compact?: boolean }) {
 
 export function DisclaimerBox({ title = 'Medical Disclaimer' }: { title?: string }) {
   return (
-    <div role="note" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-950">
-      <p className="mb-1 font-mono text-[11px] font-bold tracking-widest text-rose-700">{title.toUpperCase()}</p>
-      <p className="text-[13px] leading-relaxed">{MEDICAL_DISCLAIMER}</p>
+    <div role="note" className="flex gap-3 rounded-2xl border border-warn/25 bg-warn-soft p-4">
+      <AlertTriangle size={18} strokeWidth={2.1} className="mt-0.5 shrink-0 text-warn" aria-hidden />
+      <div>
+        <p className="font-display text-[13px] font-extrabold tracking-tight text-warn-ink">{title}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-warn-ink/90">{MEDICAL_DISCLAIMER}</p>
+      </div>
     </div>
   );
 }

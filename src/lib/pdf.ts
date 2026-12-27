@@ -36,7 +36,7 @@ export function generateVisitPdf(s: VisitSummary): jsPDF {
     y += 6;
     para(text, 12, true, [13, 148, 136], 4);
   };
-  const bullet = (text: string) => para(`•  ${text}`, 11, false, [30, 41, 59], 3);
+  const bullet = (text: string) => para(`- ${text}`, 11, false, [30, 41, 59], 3);
 
   doc.setFillColor(13, 148, 136);
   doc.rect(0, 0, width, 10, 'F');

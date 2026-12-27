@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { AlertTriangle, Check, ClipboardList, Copy, Eraser, FileDown, Plus, X } from 'lucide-react';
 import { MODULES } from '../data/modules';
 import type { VisitPrep } from '../lib/useVisitPrep';
 import { downloadText } from '../lib/visitSummary';
 import { downloadVisitPdf } from '../lib/pdf';
 import { MEDICAL_DISCLAIMER } from '../lib/disclaimer';
+import { ModuleIcon } from './ModuleIcon';
 
 const DURATION_SUGGESTIONS = [
   'Started today', '2–3 days', 'About a week', '2–3 weeks', 'About a month', 'Several months', 'Comes and goes',
@@ -24,16 +26,15 @@ export function severityWord(v: number) {
 }
 
 /**
- * Live split-screen Doctor Visit Sheet.
- * - lg+: static sticky column in the workspace layout.
- * - <lg: fixed slide-over drawer (single DOM node, class-driven).
+ * Doctor Visit Prep Sheet — sticky right column on desktop (in the 2-column
+ * workspace), slide-over drawer on smaller screens. Single DOM node.
  */
 export function PrepDrawer({ prep, open, onClose }: Props) {
   const { state, setField, toggleSymptom, toggleTrigger, clearAll, summary, text, markdown } = prep;
   const [copied, setCopied] = useState(false);
   const [addFilter, setAddFilter] = useState('');
 
-  const copyForDoctor = async () => {
+  const copySummary = async () => {
     try { await navigator.clipboard.writeText(text); } catch { /* clipboard unavailable */ }
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
@@ -44,58 +45,61 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
   ).slice(0, 8);
 
   const inputCls =
-    'w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20';
-  const labelCls = 'mb-1 block font-mono text-[10px] font-bold tracking-widest text-slate-500';
+    'w-full rounded-xl border border-line bg-inputbg px-3 py-2.5 text-[13px] text-ink placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25';
+  const labelCls = 'mb-1.5 block font-mono text-[10px] font-bold tracking-widest text-faint';
 
   return (
     <>
-      {/* Mobile backdrop */}
       {open && (
         <button
           aria-label="Close doctor visit sheet"
           onClick={onClose}
-          className="no-print fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
+          className="no-print animate-fade-in fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px] lg:hidden"
         />
       )}
 
       <aside
-        aria-label="Your Doctor Visit Sheet"
+        aria-label="Doctor Visit Prep Sheet"
         data-testid="prep-drawer"
         className={[
-          'no-print z-50 flex flex-col overflow-hidden bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.35)]',
-          'fixed inset-y-0 right-0 w-full max-w-md border-l border-slate-200 transition-transform duration-300',
-          open ? 'translate-x-0' : 'translate-x-full',
-          'lg:h-[calc(100vh-10rem)] lg:max-h-[calc(100vh-10rem)] lg:w-[372px] lg:shrink-0 lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-[0_1px_2px_rgba(15,23,42,0.05)]',
+          'no-print z-50 flex flex-col overflow-hidden rounded-none border-line bg-surface shadow-2xl transition-transform duration-300',
+          'fixed inset-y-0 right-0 w-full max-w-md border-l',
+          open ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
+          'lg:static lg:h-fit lg:max-h-[calc(100vh-11rem)] lg:w-full lg:rounded-3xl lg:border lg:shadow-[0_8px_40px_-16px_rgba(0,0,0,0.45)]',
         ].join(' ')}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-[#F8FAFC] px-4 py-3">
+        <div className="flex items-start justify-between gap-2 border-b border-line px-5 py-4">
           <div>
-            <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-              📋 Your Doctor Visit Sheet
-              <span className="rounded-full bg-teal-600 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                {state.selectedSymptoms.length} SELECTED
-              </span>
+            <h2 className="flex items-center gap-2 font-display text-[16px] font-extrabold tracking-tight text-ink">
+              <ClipboardList size={19} className="text-primary-ink" aria-hidden /> Doctor Visit Prep Sheet
             </h2>
-            <p className="mt-0.5 font-mono text-[10px] tracking-wide text-slate-400">UPDATES LIVE · STAYS ON THIS DEVICE</p>
+            <p className="mt-1 flex items-center gap-2 font-mono text-[10px] tracking-wide text-faint">
+              <span className="rounded-full bg-primary px-2 py-0.5 font-bold text-white">{state.selectedSymptoms.length} SELECTED</span>
+              LIVE / ON-DEVICE ONLY
+            </p>
           </div>
-          <button onClick={onClose} aria-label="Close sheet" className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-bold text-slate-600 hover:bg-slate-50 lg:hidden">✕</button>
+          <button onClick={onClose} aria-label="Close sheet" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-dim transition hover:text-ink lg:hidden">
+            <X size={15} aria-hidden />
+          </button>
         </div>
 
-        <div className="slim-scroll flex-1 space-y-4 overflow-y-auto px-4 py-4">
+        <div className="slim-scroll min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
           {/* Symptoms */}
           <div>
-            <span className={labelCls}>SYMPTOMS I’M BRINGING UP</span>
+            <span className={labelCls}>SYMPTOMS TO RAISE</span>
             {state.selectedSymptoms.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-[13px] text-slate-500">
-                Nothing checked yet — tap <strong>“+ Add”</strong> on any topic card, or add one below.
+              <p className="rounded-xl border border-dashed border-line-strong bg-raised px-3 py-3 text-[13px] leading-relaxed text-faint">
+                Nothing checked yet — tap <strong className="text-dim">Add</strong> on any symptom card, or pick one below.
               </p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {state.selectedSymptoms.map((t) => (
-                  <span key={t} className="inline-flex items-center gap-1 rounded-full bg-teal-700 py-1 pl-2.5 pr-1.5 text-[12px] font-semibold text-white">
+                  <span key={t} className="inline-flex items-center gap-1 rounded-full bg-primary py-1 pl-2.5 pr-1.5 text-[12px] font-semibold text-white">
                     {t}
-                    <button type="button" aria-label={`Remove ${t}`} onClick={() => toggleSymptom(t)} className="rounded-full bg-white/20 px-1.5 leading-none hover:bg-white/40">×</button>
+                    <button type="button" aria-label={`Remove ${t}`} onClick={() => toggleSymptom(t)} className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/20 p-0.5 transition hover:bg-white/40">
+                      <X size={11} strokeWidth={3} aria-hidden />
+                    </button>
                   </span>
                 ))}
               </div>
@@ -103,18 +107,21 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
             <input
               aria-label="Filter symptoms to add"
               value={addFilter} onChange={(e) => setAddFilter(e.target.value)}
-              placeholder="Filter to add a symptom…"
-              className={`${inputCls} mt-2`}
+              placeholder="Filter to add a symptom"
+              className={`${inputCls} mt-2.5`}
             />
             {candidates.length > 0 && (
               <div className="mt-1.5 space-y-1">
                 {candidates.map((m) => (
                   <button
                     key={m.id} type="button" onClick={() => toggleSymptom(m.title)}
-                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-left text-[12.5px] font-medium text-slate-700 transition hover:border-teal-600 hover:bg-teal-50"
+                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-2.5 py-2 text-left text-[12.5px] font-medium text-dim transition hover:border-primary hover:bg-primary-soft"
                   >
-                    <span><span aria-hidden>{m.icon} </span>{m.title}</span>
-                    <span className="font-mono text-[10px] font-bold text-teal-700">+ ADD</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ModuleIcon iconKey={m.icon} size={15} className="shrink-0 text-primary-ink" />
+                      <span className="truncate">{m.title}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-0.5 font-mono text-[10px] font-bold text-primary-ink"><Plus size={12} strokeWidth={3} aria-hidden /> ADD</span>
                   </button>
                 ))}
               </div>
@@ -122,37 +129,48 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
             <textarea
               aria-label="Custom symptoms"
               value={state.customSymptoms} onChange={(e) => setField('customSymptoms', e.target.value)} rows={2}
-              placeholder="Or type your own symptom…"
-              className={`${inputCls} mt-2`}
+              placeholder="Or type your own symptom"
+              className={`${inputCls} mt-2.5`}
             />
           </div>
 
           {/* Onset + duration */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className={labelCls} htmlFor="drawer-onset">WHEN DID IT START?</label>
-              <input id="drawer-onset" value={state.onset} onChange={(e) => setField('onset', e.target.value)} placeholder="Last Tuesday…" className={inputCls} />
-            </div>
-            <div>
-              <span className={labelCls}>HOW LONG?</span>
-              <select aria-label="Duration" value={DURATION_SUGGESTIONS.includes(state.duration) ? state.duration : ''} onChange={(e) => setField('duration', e.target.value)} className={inputCls}>
-                <option value="">Select…</option>
-                {DURATION_SUGGESTIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
+          <div>
+            <label className={labelCls} htmlFor="drawer-onset">WHEN DID IT START?</label>
+            <input id="drawer-onset" value={state.onset} onChange={(e) => setField('onset', e.target.value)} placeholder="Last Tuesday, suddenly" className={inputCls} />
+          </div>
+          <div>
+            <span className={labelCls}>HOW LONG HAS IT LASTED?</span>
+            <div className="flex flex-wrap gap-1.5">
+              {DURATION_SUGGESTIONS.map((d) => {
+                const on = state.duration === d;
+                return (
+                  <button
+                    key={d} type="button" aria-pressed={on}
+                    onClick={() => setField('duration', on ? '' : d)}
+                    className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition active:scale-[0.97] ${on ? 'border-primary bg-primary text-white' : 'border-line bg-raised text-dim hover:border-primary hover:text-primary-ink'}`}
+                  >
+                    {on && <Check size={12} strokeWidth={3} className="mr-0.5 inline -mt-0.5" aria-hidden />}{d}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Severity */}
-          <div>
-            <label className={labelCls} htmlFor="drawer-severity">
-              SEVERITY RIGHT NOW · <span className="text-teal-800">{state.severity}/10 — {severityWord(state.severity)}</span>
-            </label>
+          <div className="rounded-2xl border border-line bg-raised p-4">
+            <div className="flex items-center justify-between gap-2">
+              <label className="font-mono text-[10px] font-bold tracking-widest text-faint" htmlFor="drawer-severity">SEVERITY RIGHT NOW</label>
+              <span className="rounded-full bg-primary px-2.5 py-0.5 font-mono text-[11px] font-bold text-white">
+                {state.severity}/10 / {severityWord(state.severity)}
+              </span>
+            </div>
             <input
               id="drawer-severity" type="range" min={1} max={10} value={state.severity}
               onChange={(e) => setField('severity', Number(e.target.value))}
-              className="w-full accent-[#0D9488]" aria-label="Severity 1 to 10"
+              className="lux-range mt-3 w-full" aria-label="Severity 1 to 10"
             />
-            <div className="flex justify-between font-mono text-[9px] text-slate-400"><span>1 MILD</span><span>5</span><span>10 WORST</span></div>
+            <div className="mt-1.5 flex justify-between font-mono text-[9px] tracking-wide text-faint"><span>1 MILD</span><span>5</span><span>10 WORST</span></div>
           </div>
 
           {/* Triggers */}
@@ -162,33 +180,35 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
               {TRIGGER_SUGGESTIONS.map((t) => {
                 const on = state.triggers.includes(t);
                 return (
-                  <button key={t} type="button" aria-pressed={on} onClick={() => toggleTrigger(t)}
-                    className={`rounded-full border px-2.5 py-1 text-[12px] font-semibold transition ${on ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 text-slate-600 hover:border-amber-400'}`}>
-                    {on ? '✓ ' : ''}{t}
+                  <button
+                    key={t} type="button" aria-pressed={on} onClick={() => toggleTrigger(t)}
+                    className={`rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition active:scale-[0.97] ${on ? 'border-warn bg-warn text-white' : 'border-line bg-raised text-dim hover:border-warn hover:text-warn-ink'}`}
+                  >
+                    {on && <Check size={12} strokeWidth={3} className="mr-0.5 inline -mt-0.5" aria-hidden />}{t}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Notes (collapsible, open by default for meds/allergies) */}
-          <details open className="rounded-xl border border-slate-200">
-            <summary className="cursor-pointer px-3 py-2 font-mono text-[10px] font-bold tracking-widest text-slate-600">NOTES FOR MY DOCTOR</summary>
-            <div className="space-y-2.5 border-t border-slate-100 px-3 py-3">
+          {/* Notes */}
+          <details open className="rounded-2xl border border-line">
+            <summary className="cursor-pointer px-4 py-3 font-mono text-[10px] font-bold tracking-widest text-dim">NOTES FOR MY DOCTOR</summary>
+            <div className="space-y-3 border-t border-line px-4 py-4">
               <div>
                 <label className={labelCls} htmlFor="drawer-meds">MEDICATIONS</label>
-                <textarea id="drawer-meds" rows={2} value={state.medications} onChange={(e) => setField('medications', e.target.value)} placeholder="Metformin 2× daily, ibuprofen… " className={inputCls} />
+                <textarea id="drawer-meds" rows={2} value={state.medications} onChange={(e) => setField('medications', e.target.value)} placeholder="Metformin twice daily, ibuprofen occasionally" className={inputCls} />
               </div>
               <div>
                 <label className={labelCls} htmlFor="drawer-allergies">ALLERGIES</label>
-                <textarea id="drawer-allergies" rows={2} value={state.allergies} onChange={(e) => setField('allergies', e.target.value)} placeholder="Penicillin (rash)…" className={inputCls} />
+                <textarea id="drawer-allergies" rows={2} value={state.allergies} onChange={(e) => setField('allergies', e.target.value)} placeholder="Penicillin (rash)" className={inputCls} />
               </div>
               <div>
-                <label className={labelCls} htmlFor="drawer-helps">WHAT HELPS / WORSENS</label>
+                <label className={labelCls} htmlFor="drawer-helps">WHAT HELPS / MAKES IT WORSE</label>
                 <textarea id="drawer-helps" rows={2} value={state.helps + (state.worsens ? `\nWorse: ${state.worsens}` : '')} onChange={(e) => {
                   const v = e.target.value; const m = v.match(/^(.*?)(?:\nWorse:\s*(.*))?$/s);
                   setField('helps', m?.[1] ?? v); setField('worsens', m?.[2] ?? '');
-                }} placeholder="Helps: rest. Worse: standing quickly…" className={inputCls} />
+                }} placeholder={"Helps: rest\nWorse: standing quickly"} className={inputCls} />
               </div>
               <div>
                 <label className={labelCls} htmlFor="drawer-questions">QUESTIONS TO ASK</label>
@@ -204,36 +224,38 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
           {/* Live preview */}
           <div>
             <span className={labelCls}>LIVE SHEET PREVIEW</span>
-            <pre data-testid="drawer-preview" className="max-h-64 overflow-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2.5 font-sans text-[11.5px] leading-relaxed text-slate-700">{text}</pre>
+            <pre data-testid="drawer-preview" className="max-h-64 overflow-auto whitespace-pre-wrap rounded-2xl border border-line bg-raised px-3.5 py-3 font-sans text-[11.5px] leading-relaxed text-dim">{text}</pre>
           </div>
 
-          <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] leading-relaxed text-rose-950">
-            <strong>⚠ Medical Disclaimer:</strong> {MEDICAL_DISCLAIMER.replace('Medical Disclaimer: ', '')}
+          <p className="flex gap-2 rounded-xl border border-warn/25 bg-warn-soft px-3 py-2.5 text-[11px] leading-relaxed text-warn-ink">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />
+            <span><strong>Medical Disclaimer:</strong> {MEDICAL_DISCLAIMER.replace('Medical Disclaimer: ', '')}</span>
           </p>
         </div>
 
         {/* Actions */}
-        <div className="space-y-2 border-t border-slate-100 bg-white px-4 py-3">
-          <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-2 border-t border-line bg-surface px-5 py-4">
+          <div className="grid grid-cols-2 gap-2.5">
             <button
-              type="button"
-              onClick={() => downloadVisitPdf(summary)}
-              className="rounded-xl bg-[#0D9488] px-3 py-2.5 text-[13px] font-extrabold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.99]"
+              type="button" onClick={() => downloadVisitPdf(summary)}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-3 py-3 text-[13.5px] font-extrabold text-white shadow-sm transition hover:bg-primary-strong active:scale-[0.98]"
             >
-              ⬇ PDF Export
+              <FileDown size={17} aria-hidden /> Export PDF
             </button>
             <button
-              type="button"
-              onClick={copyForDoctor}
-              className="rounded-xl border-2 border-[#0D9488] bg-white px-3 py-2.5 text-[13px] font-extrabold text-teal-800 transition hover:bg-teal-50 active:scale-[0.99]"
+              type="button" onClick={copySummary}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-primary/50 bg-primary-soft px-3 py-3 text-[13.5px] font-extrabold text-primary-ink transition hover:bg-primary hover:text-white active:scale-[0.98]"
             >
-              {copied ? '✓ Copied!' : '⧉ Copy for Doctor'}
+              {copied ? <Check size={17} strokeWidth={2.6} aria-hidden /> : <Copy size={16} aria-hidden />}
+              {copied ? 'Copied' : 'Copy Summary'}
             </button>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            <button type="button" onClick={() => downloadText('ClearSymptom-Doctor-Visit-Summary.md', markdown, 'text/markdown;charset=utf-8')} className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:border-teal-600 hover:text-teal-800">.MD</button>
-            <button type="button" onClick={() => downloadText('ClearSymptom-Doctor-Visit-Summary.txt', text)} className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:border-teal-600 hover:text-teal-800">.TXT</button>
-            <button type="button" onClick={() => { clearAll(); setAddFilter(''); }} className="rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-400 hover:border-rose-300 hover:text-rose-600">Clear all</button>
+            <button type="button" onClick={() => downloadText('ClearSymptom-Doctor-Visit-Summary.md', markdown, 'text/markdown;charset=utf-8')} className="rounded-xl border border-line px-2 py-2 font-mono text-[11px] font-bold text-dim transition hover:border-primary hover:text-primary-ink">.MD</button>
+            <button type="button" onClick={() => downloadText('ClearSymptom-Doctor-Visit-Summary.txt', text)} className="rounded-xl border border-line px-2 py-2 font-mono text-[11px] font-bold text-dim transition hover:border-primary hover:text-primary-ink">.TXT</button>
+            <button type="button" onClick={() => { clearAll(); setAddFilter(''); }} className="flex items-center justify-center gap-1 rounded-xl border border-line px-2 py-2 font-mono text-[11px] font-bold text-faint transition hover:border-danger/50 hover:text-danger">
+              <Eraser size={12} aria-hidden /> CLEAR
+            </button>
           </div>
         </div>
       </aside>

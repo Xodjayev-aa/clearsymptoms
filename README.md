@@ -64,6 +64,15 @@ Vitest + Testing Library (`src/lib/clearsymptom.test.tsx`, 21 tests) verify:
 - **Live Doctor Visit Sheet drawer:** persistent split-screen panel on desktop / slide-over drawer on mobile, sharing state with the full Prep Builder — symptoms, duration, severity slider, triggers, and notes update the sheet in real time, with one-click **PDF Export** and **Copy for Doctor**.
 - Tests grew to **29 Vitest tests**, covering favicon/fonts/taxonomy, Myth Buster reveal logic, region/category filtering, the `/` shortcut, and live drawer updates.
 
+## Luxury redesign (2026-12-27, iteration 3)
+
+- **Zero emojis:** every pictograph/symbol replaced with `lucide-react` stroke icons (Brain, HeartPulse, Activity, ShieldAlert, Stethoscope, CheckCircle2, XCircle, FileDown, Copy, Sparkles, and more) via a central icon-key map in `src/components/ModuleIcon.tsx`. A Vitest scan enforces zero pictographs in production source.
+- **Dark obsidian by default** (`#090D16` canvas, `#111827` glass cards, `rgba(255,255,255,0.08)` borders, `#14B8A6` luminous teal, `#F59E0B` amber, `#F43F5E` coral-rose) with a **Light Mode toggle** in the `h-16` navbar (persisted to localStorage). Theme is token-driven (`[data-theme]` CSS variables mapped into Tailwind).
+- **Spacious 2-column asymmetric workspace** (`max-w-[1400px] px-6`): 68% main column (concise hero, glassmorphic command search with `/` shortcut, 5-column Body-System cards — Head & Neuro / Cardio & Chest / Digestive / Skin & First Aid / Whole Body, featured Myth Check, category pills, spacious 2-column symptom cards with `p-6` and hover elevation) + 32% sticky **Doctor Visit Prep Sheet** (severity slider 1-10, duration pills, Export PDF / Copy Summary).
+- **Polished header + slim amber safety notice** under it (`AlertTriangle` icon, full mandated disclaimer text).
+- **Clinical Breakdown modal:** clicking any card opens a magazine-quality dialog with side-by-side Viral Myth vs Medical Reality, interactive Test Your Instinct reveal, Safe Home Care vs Red-Flag warning signs, OLDCARTS in student mode, and one-click Add to Doctor Visit Sheet. Esc/backdrop closes it; body scroll locks while open.
+- 33 Vitest tests pass, including zero-emoji scan, theme toggle, modal open/Escape, and all prior feature tests.
+
 ## Tech notes
 
 - State is entirely client-side React state; prep-sheet contents never leave the device except via the user's own export.
