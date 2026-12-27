@@ -1,10 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { MODULES, moduleById } from '../data/modules';
 import { MEDICAL_DISCLAIMER } from './disclaimer';
 import { buildVisitSummary, summaryToMarkdown, summaryToText } from './visitSummary';
 import { lookupResearch, parsePubMedSummary, parseFdaLabels, OFFLINE_MESSAGE } from './research';
 import { ModuleDetail } from '../components/ModuleDetail';
+import { MythBusterCard } from '../components/MythBusterCard';
+import { BODY_REGIONS, SYSTEM_CATEGORIES } from '../data/modules';
 import { DisclaimerBanner } from '../components/Disclaimer';
 import App from '../App';
 
@@ -94,7 +98,11 @@ describe('Patient vs Medical Student mode rendering', () => {
 
   it('Patient mode: plain language + myth/reality + red flags, NO OLDCARTS table', () => {
     render(<ModuleDetail module={m} mode="patient" onClose={() => {}} onResearch={() => {}} onAddToPrep={() => {}} />);
-    expect(screen.getByText(/What People Say/i)).toBeInTheDocument();
+    expect(screen.getByText(/WHAT PEOPLE SAY/i)).toBeInTheDocument();
+    // Myth Buster: verdict hidden until the user guesses
+    expect(screen.getByText(/What Do You Think\? True or Myth\?/i)).toBeInTheDocument();
+    expect(screen.queryByText(/What Clinical Evidence Says/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /MYTH — debunk it/i }));
     expect(screen.getByText(/What Clinical Evidence Says/i)).toBeInTheDocument();
     expect(screen.getByText(/When to Seek Immediate Care/i)).toBeInTheDocument();
     expect(screen.getByText(/Safe At-Home Care/i)).toBeInTheDocument();
@@ -106,6 +114,7 @@ describe('Patient vs Medical Student mode rendering', () => {
 
   it('Student mode: reveals OLDCARTS, differentials, clinical reasoning', () => {
     render(<ModuleDetail module={m} mode="student" onClose={() => {}} onResearch={() => {}} onAddToPrep={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /TRUE — it’s real/i }));
     expect(screen.getByText(/OLDCARTS — Structured History-Taking Prompts/i)).toBeInTheDocument();
     expect(screen.getByText('O — Onset')).toBeInTheDocument();
     expect(screen.getByText('L — Location')).toBeInTheDocument();
@@ -234,5 +243,111 @@ describe('PubMed / OpenFDA parsing + offline fallback', () => {
     const r = await lookupResearch('   ', spy);
     expect(r.status).toBe('empty');
     expect(spy).not.toHaveBeenCalled();
+  });
+});
+
+describe('Visual overhaul: favicon, fonts & taxonomy', () => {
+  it('ships public/favicon.svg shield+pulse and links it in index.html', () => {
+    const favPath = resolve(process.cwd(), 'public/favicon.svg');
+    expect(existsSync(favPath)).toBe(true);
+    const svg = readFileSync(favPath, 'utf8');
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('#0d9488');
+    expect(svg).toContain('polyline'); // ECG pulse line
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
+    expect(html).toContain('Plus+Jakarta+Sans');
+    expect(html).toContain('JetBrains+Mono');
+  });
+
+  it('every module has a valid system category + body region, all groups represented', () => {
+    const cats = SYSTEM_CATEGORIES.map((c) => c.id);
+    const regions = BODY_REGIONS.map((r) => r.id);
+    expect(cats).toEqual(['Neurological', 'Cardio & Chest', 'First Aid & Myths', 'General & Fatigue', 'Infectious & ENT']);
+    expect(regions).toEqual(['Head & Neuro', 'Chest & Breathing', 'Stomach & Digestion', 'Skin & First Aid', 'Whole Body / Energy']);
+    for (const m of MODULES) {
+      expect(cats).toContain(m.systemCategory);
+      expect(regions).toContain(m.bodyRegion);
+    }
+    for (const c of cats) expect(MODULES.filter((m) => m.systemCategory === c).length).toBeGreaterThanOrEqual(3);
+    for (const r of regions) expect(MODULES.filter((m) => m.bodyRegion === r).length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Myth Buster interactive reveal', () => {
+  it('hides verdict until guess, then shows badge, confidence bar & citations', () => {
+    const m = moduleById('burn-first-aid')!;
+    render(<MythBusterCard module={m} onResearch={() => {}} />);
+    expect(screen.getByText(/What Do You Think\? True or Myth\?/i)).toBeInTheDocument();
+    expect(screen.queryByText('Debunked Myth')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /MYTH — debunk it/i }));
+
+    expect(screen.getByText('Debunked Myth')).toBeInTheDocument();
+    expect(screen.getByText(/You called it/i)).toBeInTheDocument();
+    const bar = screen.getByRole('progressbar');
+    expect(bar).toHaveAttribute('aria-valuenow', '92');
+    const pubmed = screen.getByRole('link', { name: /PubMed/i });
+    expect(pubmed).toHaveAttribute('href', expect.stringContaining('pubmed.ncbi.nlm.nih.gov'));
+    const fda = screen.getByRole('link', { name: /OpenFDA label/i });
+    expect(fda).toHaveAttribute('href', expect.stringContaining('api.fda.gov/drug/label.json'));
+    expect(screen.getByText(/What Clinical Evidence Says/i)).toBeInTheDocument();
+  });
+
+  it('evidence-backed claim rewards a TRUE guess', () => {
+    const m = moduleById('dehydration-ors')!;
+    render(<MythBusterCard module={m} />);
+    fireEvent.click(screen.getByRole('button', { name: /TRUE — it’s real/i }));
+    expect(screen.getByText('Evidence-Backed')).toBeInTheDocument();
+    expect(screen.getByText(/You called it/i)).toBeInTheDocument();
+  });
+});
+
+describe('Body-region selector, category pills & "/" search shortcut', () => {
+  it('Skin & First Aid region tile filters to matching modules only', () => {
+    render(<App />);
+    // Card titles are exact-name buttons (drawer candidates carry an icon prefix)
+    expect(screen.getByRole('button', { name: 'Unexplained dizziness or lightheadedness' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Skin & First Aid/i }));
+    expect(screen.getByRole('button', { name: 'Burn first aid — the butter and ice myth' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Unexplained dizziness or lightheadedness' })).not.toBeInTheDocument();
+  });
+
+  it('Cardio & Chest category pill filters modules', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Cardio & Chest/i }));
+    expect(screen.getByRole('button', { name: 'Sharp chest or rib-wall pain vs. cardiac warning signs' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Burn first aid — the butter and ice myth' })).not.toBeInTheDocument();
+  });
+
+  it('pressing "/" focuses the instant search box', async () => {
+    render(<App />);
+    const input = screen.getByPlaceholderText(/Search symptoms/i);
+    fireEvent.keyDown(document, { key: '/' });
+    await new Promise((r) => setTimeout(r, 140));
+    expect(input).toHaveFocus();
+  });
+});
+
+describe('Live Doctor Visit Sheet drawer', () => {
+  it('updates in real time when adding a symptom and moving severity slider', () => {
+    render(<App />);
+    const preview = () => screen.getByTestId('drawer-preview');
+    expect(preview().textContent).toContain('No symptom selected');
+
+    // Add first symptom via its card button
+    fireEvent.click(screen.getAllByRole('button', { name: /\+ Add to sheet/i })[0]);
+    expect(preview().textContent).toContain('•');
+    expect(preview().textContent).not.toContain('No symptom selected');
+
+    const slider = screen.getByLabelText(/Severity 1 to 10/i);
+    fireEvent.change(slider, { target: { value: '8' } });
+    expect(preview().textContent).toContain('8 / 10');
+
+    // Export controls present in drawer
+    expect(screen.getByRole('button', { name: /PDF Export/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy for Doctor/i })).toBeInTheDocument();
+    // Disclaimer inside the sheet preview/export text
+    expect(preview().textContent).toContain('NOT a medical diagnosis');
   });
 });

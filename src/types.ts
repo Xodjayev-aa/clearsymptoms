@@ -1,6 +1,20 @@
 export type AudienceMode = 'patient' | 'student';
 export type Verdict = 'debunked' | 'context' | 'backed';
 
+export type SystemCategory =
+  | 'Neurological'
+  | 'Cardio & Chest'
+  | 'First Aid & Myths'
+  | 'General & Fatigue'
+  | 'Infectious & ENT';
+
+export type BodyRegion =
+  | 'Head & Neuro'
+  | 'Chest & Breathing'
+  | 'Stomach & Digestion'
+  | 'Skin & First Aid'
+  | 'Whole Body / Energy';
+
 export interface Oldcarts {
   onset: string;
   location: string;
@@ -16,6 +30,8 @@ export interface SymptomModule {
   title: string;
   shortTitle: string;
   category: string;
+  systemCategory: SystemCategory;
+  bodyRegion: BodyRegion;
   verdict: Verdict;
   verdictLabel: string;
   /** Plain-language explanation for Patient Mode */

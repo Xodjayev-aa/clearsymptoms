@@ -55,6 +55,15 @@ Vitest + Testing Library (`src/lib/clearsymptom.test.tsx`, 21 tests) verify:
 - Doctor Visit Summary generation (text/Markdown/PDF contain disclaimer, severity, meds/allergies),
 - PubMed/OpenFDA parsing and **offline/429 fallback handling** with injected mock fetch.
 
+## Visual overhaul (2026-12-27)
+
+- **Favicon:** custom emerald/teal medical shield + ECG pulse SVG at `public/favicon.svg`, linked in `index.html` and used as the header logo.
+- **Clinical workspace UI:** warm-slate canvas (`#F8FAFC`), white cards, deep teal `#0D9488` primary, **Plus Jakarta Sans + JetBrains Mono**, sticky glassmorphic header with segmented **Patient Mode / Med Student · OLDCARTS** pill toggle.
+- **Category pills** with icons (Neurological, Cardio & Chest, First Aid & Myths, General & Fatigue, Infectious & ENT), **instant search** with `/` keyboard shortcut (Esc clears), and an **interactive body-region quick selector** (Head & Neuro, Chest & Breathing, Stomach & Digestion, Skin & First Aid, Whole Body / Energy).
+- **Myth Buster cards:** users guess “True or Myth?” before the verdict reveals with an animated evidence-confidence bar and direct PubMed/OpenFDA citation links (featured on the home page with a “Next myth” cycler, and full version inside every topic).
+- **Live Doctor Visit Sheet drawer:** persistent split-screen panel on desktop / slide-over drawer on mobile, sharing state with the full Prep Builder — symptoms, duration, severity slider, triggers, and notes update the sheet in real time, with one-click **PDF Export** and **Copy for Doctor**.
+- Tests grew to **29 Vitest tests**, covering favicon/fonts/taxonomy, Myth Buster reveal logic, region/category filtering, the `/` shortcut, and live drawer updates.
+
 ## Tech notes
 
 - State is entirely client-side React state; prep-sheet contents never leave the device except via the user's own export.

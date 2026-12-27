@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title>ClearSymptom — medical shield and pulse</title>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d9488"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <!-- shield -->
+  <path d="M32 3 L55 11 V29 C55 45.5 45 56.5 32 61 C19 56.5 9 45.5 9 29 V11 Z" fill="url(#shield)"/>
+  <!-- inner highlight edge -->
+  <path d="M32 7.5 L50.5 14 V29 C50.5 42.5 42.5 51.8 32 56 C21.5 51.8 13.5 42.5 13.5 29 V14 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- pulse / ECG line -->
+  <polyline points="15,33 25,33 29,21 35,45 39,33 49,33" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- pulse endpoint dot -->
+  <circle cx="49" cy="33" r="3" fill="#a7f3d0"/>
+</svg>
