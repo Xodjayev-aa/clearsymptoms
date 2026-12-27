@@ -37,13 +37,13 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
   const inputCls = 'w-full rounded-2xl border border-line bg-inputbg px-4 py-3.5 text-[15px] text-ink placeholder:text-faint focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25';
 
   return (
-    <section className="py-2" aria-label="Live research lookup">
+    <section className="py-2" aria-label="Search medical evidence">
       <div className="rounded-3xl border border-line bg-surface px-6 py-5">
         <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink">
-          <BookOpen size={22} className="text-primary-ink" aria-hidden /> Live PubMed and OpenFDA Lookup
+          <BookOpen size={22} className="text-primary-ink" aria-hidden /> Search medical evidence
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-dim">
-          Search peer-reviewed literature via <strong className="text-ink">NCBI PubMed E-Utilities</strong> (esearch + esummary) and OTC safety warnings via the <strong className="text-ink">OpenFDA Drug Label API</strong> — both free, no key required. If you are offline or rate-limited, ClearSymptom silently falls back to curated offline references; it never invents live results.
+          Search <strong className="text-ink">PubMed</strong> for research studies and the <strong className="text-ink">FDA</strong> for official medicine labels. Try a symptom or a medicine name. Free, no account. If you are offline, we show trusted reference links instead — we never fake live results.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
           />
         </div>
         <button type="submit" disabled={loading || !query.trim()} className="flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3.5 text-sm font-bold text-white transition hover:bg-primary-strong disabled:opacity-50">
-          <Search size={16} aria-hidden /> {loading ? 'Searching…' : 'Search live sources'}
+          <Search size={16} aria-hidden /> {loading ? 'Searching' : 'Search'}
         </button>
       </form>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-faint">
@@ -68,7 +68,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
         ))}
       </div>
 
-      {loading && <p className="mt-6 rounded-2xl border border-line bg-surface px-4 py-8 text-center text-sm text-dim" role="status">Querying PubMed E-Utilities and OpenFDA…</p>}
+      {loading && <p className="mt-6 rounded-2xl border border-line bg-surface px-4 py-8 text-center text-sm text-dim" role="status">Searching PubMed studies and FDA medicine labels...</p>}
 
       {!loading && result && (
         <div className="mt-6 space-y-6">
@@ -84,7 +84,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
             <>
               <div>
                 <h3 className="flex items-center gap-2 font-display font-extrabold tracking-tight text-ink">
-                  <BookOpen size={18} className="text-primary-ink" aria-hidden /> PubMed articles
+                  <BookOpen size={18} className="text-primary-ink" aria-hidden /> Research studies (PubMed)
                   <span className="font-mono text-xs font-semibold text-faint">({result.pubmed.length})</span>
                 </h3>
                 <div className="mt-3 space-y-2.5">
@@ -99,12 +99,12 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
                       <ExternalLink size={15} className="mt-1 shrink-0 text-faint" aria-hidden />
                     </a>
                   ))}
-                  {!result.pubmed.length && <p className="text-sm text-faint">No PubMed hits — try simpler terms or a drug name below.</p>}
+                  {!result.pubmed.length && <p className="text-sm text-faint">No studies found. Try simpler words, or a medicine name below.</p>}
                 </div>
               </div>
               <div>
                 <h3 className="flex items-center gap-2 font-display font-extrabold tracking-tight text-ink">
-                  <Pill size={18} className="text-warn" aria-hidden /> OpenFDA drug labels
+                  <Pill size={18} className="text-warn" aria-hidden /> Medicine labels (FDA)
                   <span className="font-mono text-xs font-semibold text-faint">({result.fda.length})</span>
                 </h3>
                 <div className="mt-3 space-y-2.5">
@@ -121,7 +121,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
                       <a href={d.url} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary-ink underline">View in OpenFDA <ExternalLink size={11} aria-hidden /></a>
                     </div>
                   ))}
-                  {!result.fda.length && <p className="text-sm text-faint">No OpenFDA brand match. Drug search matches brand names exactly — try “ibuprofen”, “Tylenol”, “Advil”, “omeprazole”.</p>}
+                  {!result.fda.length && <p className="text-sm text-faint">No label found for that name. Try a common medicine name, like “ibuprofen” or “omeprazole”.</p>}
                 </div>
               </div>
             </>
@@ -130,7 +130,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
           {(offline || result.status === 'empty') && (
             <div data-testid="offline-fallback">
               <h3 className="flex items-center gap-2 font-display font-extrabold tracking-tight text-ink">
-                <Library size={18} className="text-primary-ink" aria-hidden /> Curated offline references (fallback)
+                <Library size={18} className="text-primary-ink" aria-hidden /> Trusted references (works offline)
               </h3>
               <p className="mt-1 text-sm text-dim">{offline ? OFFLINE_MESSAGE : 'Use these starting points while you refine the search:'}</p>
               <ul className="mt-3 space-y-2.5">
@@ -151,7 +151,7 @@ export function ResearchLookup({ initialQuery, onConsumeInitial }: Props) {
 
       {!result && !loading && (
         <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface px-4 py-10 text-center text-sm text-faint">
-          No search yet. Enter a symptom (“persistent fatigue”, “back pain”) or a drug brand/generic name and press search — results come live from PubMed and OpenFDA in your browser.
+          Nothing searched yet. Type a symptom (“back pain”) or a medicine (“ibuprofen”) and press Search. Results come live from PubMed and the FDA, right in your browser.
         </div>
       )}
 

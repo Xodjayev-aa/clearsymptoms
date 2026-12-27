@@ -35,6 +35,8 @@ describe('24 symptom modules', () => {
       expect(m.myth).toBeTruthy();
       expect(m.reality).toBeTruthy();
       expect(m.patientSummary.length).toBeGreaterThan(80);
+      expect(m.cardSummary.length).toBeGreaterThan(30);
+      expect(['Myth', 'It depends', 'True']).toContain(m.verdictLabel);
       expect(m.safeHomeCare.length).toBeGreaterThanOrEqual(3);
       expect(m.avoid.length).toBeGreaterThanOrEqual(2);
       expect(m.redFlags.length).toBeGreaterThanOrEqual(3);
@@ -96,33 +98,31 @@ describe('mandatory medical disclaimer', () => {
 describe('Patient vs Medical Student mode rendering', () => {
   const m = moduleById('dizziness')!;
 
-  it('Patient mode: plain language + myth/reality + red flags, NO OLDCARTS table', () => {
+  it('Patient mode: plain language + instant myth/evidence verdict + red flags, NO OLDCARTS section', () => {
     render(<ModuleDetail module={m} mode="patient" onClose={() => {}} onResearch={() => {}} onAddToPrep={() => {}} />);
-    expect(screen.getByText(/WHAT PEOPLE SAY/i)).toBeInTheDocument();
-    // Myth Buster: verdict hidden until the user guesses
-    expect(screen.getByText(/What Do You Think\? True or Myth\?/i)).toBeInTheDocument();
-    expect(screen.queryByText(/What Clinical Evidence Says/i)).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /MYTH — debunk it/i }));
-    expect(screen.getByText(/What Clinical Evidence Says/i)).toBeInTheDocument();
-    expect(screen.getByText(/When to Seek Immediate Care/i)).toBeInTheDocument();
-    expect(screen.getByText(/Safe Home Care/i)).toBeInTheDocument();
-    expect(screen.queryByText(/OLDCARTS — Structured/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Key Differential Categories/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/What people often believe/i)).toBeInTheDocument();
+    // Verdict is visible immediately in plain words — no guessing step
+    expect(screen.getByText('It depends')).toBeInTheDocument();
+    expect(screen.getByText(/What the evidence says/i)).toBeInTheDocument();
+    expect(screen.queryByText(/What Do You Think/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Things that help at home/i)).toBeInTheDocument();
+    expect(screen.getByText(/Get help right away if you notice/i)).toBeInTheDocument();
+    expect(screen.queryByText(/For med students: practice OLDCARTS/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('O — Onset')).not.toBeInTheDocument();
     // student hint is shown instead
-    expect(screen.getByText(/Med students: switch to/i)).toBeInTheDocument();
+    expect(screen.getByText(/Studying medicine/i)).toBeInTheDocument();
   });
 
-  it('Student mode: reveals OLDCARTS, differentials, clinical reasoning', () => {
+  it('Student mode: reveals OLDCARTS practice, other conditions, warning-sign reasoning', () => {
     render(<ModuleDetail module={m} mode="student" onClose={() => {}} onResearch={() => {}} onAddToPrep={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /True — it is real/i }));
-    expect(screen.getByText(/OLDCARTS — Structured History-Taking Prompts/i)).toBeInTheDocument();
+    expect(screen.getByText(/For med students: practice OLDCARTS/i)).toBeInTheDocument();
     expect(screen.getByText('O — Onset')).toBeInTheDocument();
     expect(screen.getByText('L — Location')).toBeInTheDocument();
     expect(screen.getByText('S — Severity')).toBeInTheDocument();
-    expect(screen.getByText(/Key Differential Categories to Ask About/i)).toBeInTheDocument();
-    expect(screen.getByText(/Clinical Red-Flag Reasoning/i)).toBeInTheDocument();
+    expect(screen.getByText(/Other conditions to consider/i)).toBeInTheDocument();
+    expect(screen.getByText(/Why the warning signs matter/i)).toBeInTheDocument();
     // patient safety content still present
-    expect(screen.getByText(/When to Seek Immediate Care/i)).toBeInTheDocument();
+    expect(screen.getByText(/Get help right away if you notice/i)).toBeInTheDocument();
     expect(screen.getByText(/NOT a medical diagnosis/i)).toBeInTheDocument();
   });
 
@@ -275,36 +275,30 @@ describe('Visual overhaul: favicon, fonts & taxonomy', () => {
   });
 });
 
-describe('Myth Buster interactive reveal', () => {
-  it('hides verdict until guess, then shows badge, confidence bar & citations', () => {
+describe('Myth check: instant plain-language verdict', () => {
+  it('shows a plain "Myth" verdict right away, with confidence bar & sources', () => {
     const m = moduleById('burn-first-aid')!;
     render(<MythBusterCard module={m} onResearch={() => {}} />);
-    expect(screen.getByText(/What Do You Think\? True or Myth\?/i)).toBeInTheDocument();
-    expect(screen.queryByText('Debunked Myth')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /MYTH — debunk it/i }));
-
-    expect(screen.getByText('Debunked Myth')).toBeInTheDocument();
-    expect(screen.getByText(/You called it/i)).toBeInTheDocument();
+    expect(screen.getByText('Myth')).toBeInTheDocument();
+    expect(screen.queryByText(/What Do You Think/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/What the evidence says/i)).toBeInTheDocument();
+    expect(screen.getByText(/What people often believe/i)).toBeInTheDocument();
     const bar = screen.getByRole('progressbar');
     expect(bar).toHaveAttribute('aria-valuenow', '92');
     const pubmed = screen.getByRole('link', { name: /PubMed/i });
     expect(pubmed).toHaveAttribute('href', expect.stringContaining('pubmed.ncbi.nlm.nih.gov'));
-    const fda = screen.getByRole('link', { name: /OpenFDA label/i });
+    const fda = screen.getByRole('link', { name: /FDA medicine label/i });
     expect(fda).toHaveAttribute('href', expect.stringContaining('api.fda.gov/drug/label.json'));
-    expect(screen.getByText(/What Clinical Evidence Says/i)).toBeInTheDocument();
   });
 
-  it('evidence-backed claim rewards a TRUE guess', () => {
+  it('evidence-backed topic shows a plain "True" verdict right away', () => {
     const m = moduleById('dehydration-ors')!;
     render(<MythBusterCard module={m} />);
-    fireEvent.click(screen.getByRole('button', { name: /True — it is real/i }));
-    expect(screen.getByText('Evidence-Backed')).toBeInTheDocument();
-    expect(screen.getByText(/You called it/i)).toBeInTheDocument();
+    expect(screen.getByText('True')).toBeInTheDocument();
   });
 });
 
-describe('Body-region selector, category pills & "/" search shortcut', () => {
+describe('Simple browsing: body-area tiles, clear result count & "/" search shortcut', () => {
   it('Skin & First Aid region tile filters to matching modules only', () => {
     render(<App />);
     // Card titles are exact-name buttons (drawer candidates carry an icon prefix)
@@ -314,11 +308,14 @@ describe('Body-region selector, category pills & "/" search shortcut', () => {
     expect(screen.queryByRole('button', { name: 'Unexplained dizziness or lightheadedness' })).not.toBeInTheDocument();
   });
 
-  it('Cardio & Chest category pill filters modules', () => {
+  it('area tile shows a clear result count and resets with Show all symptoms', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Cardio & Chest/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Chest & Breathing/i }));
+    expect(screen.getByText(/Showing 3 of 24 symptoms in Chest & Breathing/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sharp chest or rib-wall pain vs. cardiac warning signs' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Burn first aid — the butter and ice myth' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Show all symptoms/i }));
+    expect(screen.getByText(/Showing 24 of 24 symptoms/i)).toBeInTheDocument();
   });
 
   it('pressing "/" focuses the instant search box', async () => {
@@ -349,8 +346,8 @@ describe('Live Doctor Visit Sheet drawer', () => {
     expect(preview().textContent).toContain('8 / 10');
 
     // Export controls present in drawer
-    expect(screen.getByRole('button', { name: /Export PDF/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Copy Summary/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download PDF/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Copy text/i })).toBeInTheDocument();
     // Disclaimer inside the sheet preview/export text
     expect(preview().textContent).toContain('NOT a medical diagnosis');
   });
@@ -389,8 +386,8 @@ describe('Luxury redesign: zero emojis, theme toggle & clinical modal', () => {
   it('header exposes the 3-tab navigation + segment toggle', () => {
     render(<App />);
     expect(screen.getAllByRole('button', { name: 'Explore Symptoms' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('button', { name: 'Visit Prep Builder' }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole('button', { name: 'PubMed & FDA Lookup' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'Doctor Visit Prep' }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole('button', { name: 'Search Evidence' }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: /Patient \/ Everyday Care/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Medical Student Study Mode \(OLDCARTS\)/i })).toBeInTheDocument();
   });
@@ -399,9 +396,9 @@ describe('Luxury redesign: zero emojis, theme toggle & clinical modal', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Burn first aid — the butter and ice myth' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Red-Flag Doctor Warning Signs/i)).toBeInTheDocument();
-    expect(screen.getByText(/Safe Home Care/i)).toBeInTheDocument();
-    expect(screen.getByText(/Add to Doctor Visit Sheet/i)).toBeInTheDocument();
+    expect(screen.getByText(/Get help right away if you notice/i)).toBeInTheDocument();
+    expect(screen.getByText(/Things that help at home/i)).toBeInTheDocument();
+    expect(screen.getByText(/Add to my doctor sheet/i)).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

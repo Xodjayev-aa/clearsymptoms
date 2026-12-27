@@ -84,3 +84,14 @@ Vitest + Testing Library (`src/lib/clearsymptom.test.tsx`, 21 tests) verify:
 
 - **Doctor Visit Prep Sheet is now on-demand**: it no longer occupies a persistent column on desktop. It is a slide-over drawer (overlay) on every screen size, opened from the header **Prep Sheet** button (with a symptom-count badge) or the mobile floating button. Adding a symptom from a card quietly updates the count and does not interrupt browsing; adding from a symptom's Clinical Breakdown opens the drawer so you land directly on your sheet.
 - **Typography**: single Inter family for UI text (Linear-style: tighter -0.02em tracking at display sizes, tabular numerals via `.tnum` for counts/severity), with one Fraunces italic serif accent word in the hero headline. Plain-language microcopy throughout (e.g. "Start with a symptom", "Tell your doctor clearly").
+
+
+## Clarity pass (2026-12-27, iteration 5)
+
+Same dark luxury look, much easier to understand:
+
+- **One way to browse**: search box + "Where do you feel it?" body-area tiles only. The duplicate category pills, verdict filters, and featured-myth section were removed. A plain result line ("Showing 6 of 24 symptoms in Head & Neuro") with a single **Show all symptoms** reset replaces the filter stack.
+- **Shorter cards**: every symptom now has a one-sentence plain-English `cardSummary` on its card, a verdict-aware quote label ("Popular myth:" / "Often believed:" / "Common advice (true):"), a plain "N warning signs" footer, and simple **Add** / **Read more** actions.
+- **Instant plain verdicts**: the myth check no longer hides the answer behind a guess. Verdicts read **Myth / It depends / True** with a one-line explanation, evidence-confidence bar, and PubMed/FDA sources shown immediately.
+- **Plainer words everywhere**: topic sections are "Things that help at home" and "Get help right away if you notice:"; tabs are "Doctor Visit Prep" and "Search Evidence"; the sheet is "Your doctor sheet" with numbered steps ("1. Your symptoms", "2. When did it start?" ... "4. How bad is it right now?") and **Download PDF** / **Copy text** buttons.
+- **Orientation**: a 3-step strip under the search explains the flow (find symptom, check myth vs evidence, take a sheet to your doctor).

@@ -17,18 +17,18 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
   const isStudent = mode === 'student';
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={m.title}>
-      <button aria-label="Close clinical breakdown" onClick={onClose} className="animate-fade-in absolute inset-0 bg-black/60 backdrop-blur-[3px]" />
+      <button aria-label="Close topic" onClick={onClose} className="animate-fade-in absolute inset-0 bg-black/60 backdrop-blur-[3px]" />
       <article className="animate-modal-in slim-scroll relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-t-3xl border border-line bg-surface shadow-2xl sm:rounded-3xl">
         {/* Sticky modal header */}
         <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-surface/85 px-5 py-3 backdrop-blur-xl sm:px-7">
           <button onClick={onClose} autoFocus className="flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-[13px] font-semibold text-dim transition hover:border-primary hover:text-primary-ink">
-            <ArrowLeft size={15} aria-hidden /> Explorer
+            <ArrowLeft size={15} aria-hidden /> All symptoms
           </button>
           <p className="hidden min-w-0 flex-1 truncate font-mono text-[11px] font-semibold tracking-wide text-faint md:block">
             {m.systemCategory.toUpperCase()} / {m.bodyRegion.toUpperCase()}
           </p>
           <span className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-wide ${isStudent ? 'bg-ink text-canvas' : 'bg-primary-soft text-primary-ink'}`}>
-            {isStudent ? 'MED STUDENT / OLDCARTS' : 'PATIENT MODE'}
+            {isStudent ? 'For med students' : 'For patients'}
           </span>
           <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-raised text-dim transition hover:border-danger hover:text-danger">
             <X size={17} aria-hidden />
@@ -52,13 +52,13 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
             <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-dim">{m.patientSummary}</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <button onClick={() => onAddToPrep(m.title)} className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-primary-strong active:scale-[0.98]">
-                <Plus size={16} strokeWidth={2.6} aria-hidden /> Add to Doctor Visit Sheet
+                <Plus size={16} strokeWidth={2.6} aria-hidden /> Add to my doctor sheet
               </button>
               <button onClick={() => onResearch(m.pubmedQuery)} className="flex items-center gap-2 rounded-full border border-line bg-raised px-4 py-2.5 text-sm font-semibold text-dim transition hover:border-primary hover:text-primary-ink">
-                <BookOpen size={15} aria-hidden /> Research on PubMed
+                <BookOpen size={15} aria-hidden /> Search PubMed
               </button>
               <button onClick={() => onResearch(m.drugQuery)} className="flex items-center gap-2 rounded-full border border-line bg-raised px-4 py-2.5 text-sm font-semibold text-dim transition hover:border-warn hover:text-warn-ink">
-                <Pill size={15} aria-hidden /> OpenFDA: {m.drugQuery}
+                <Pill size={15} aria-hidden /> Medicine label (FDA): {m.drugQuery}
               </button>
             </div>
           </header>
@@ -72,7 +72,7 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
           <section className="mt-5 grid gap-4 lg:grid-cols-2" aria-label="Safe care and red flags">
             <div className="rounded-3xl border border-good/20 bg-good-soft p-5">
               <h2 className="flex items-center gap-2 font-display text-[15px] font-extrabold tracking-tight text-good">
-                <CheckCircle2 size={18} aria-hidden /> Safe Home Care
+                <CheckCircle2 size={18} aria-hidden /> Things that help at home
               </h2>
               <ul className="mt-3 space-y-2.5">
                 {m.safeHomeCare.map((s) => (
@@ -93,11 +93,10 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
 
             <div className="rounded-3xl border-2 border-danger/30 bg-danger-soft p-5" aria-label="When to seek immediate care">
               <h2 className="flex items-center gap-2 font-display text-[15px] font-extrabold tracking-tight text-danger">
-                <ShieldAlert size={19} aria-hidden /> Red-Flag Doctor Warning Signs
+                <ShieldAlert size={19} aria-hidden /> Get help right away if you notice:
               </h2>
-              <p className="mt-1 font-mono text-[10px] font-bold tracking-widest text-danger/80">WHEN TO SEEK IMMEDIATE CARE</p>
               <p className="mt-2 text-sm leading-relaxed text-dim">
-                If any of these are present, seek emergency care or contact a doctor immediately. Do not wait for a routine appointment.
+                If any of these happen, get medical care the same day. Do not wait for a routine appointment.
               </p>
               <ul className="mt-3 space-y-2">
                 {m.redFlags.map((r) => (
@@ -107,7 +106,7 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
                 ))}
               </ul>
               <div className="mt-4 rounded-xl border border-warn/25 bg-warn-soft p-3">
-                <p className="font-mono text-[10px] font-bold tracking-widest text-warn-ink">CONTACT A DOCTOR SOON IF:</p>
+                <p className="font-mono text-[10px] font-bold tracking-widest text-warn-ink">See a doctor soon if:</p>
                 <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-dim">
                   {m.seeDoctorSoon.map((s) => <li key={s}>{s}</li>)}
                 </ul>
@@ -119,13 +118,13 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
           {isStudent && (
             <section aria-label="OLDCARTS history-taking" className="mt-5 rounded-3xl border border-primary/30 bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-extrabold tracking-tight text-primary-ink">OLDCARTS — Structured History-Taking Prompts</h2>
-                <span className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] font-bold text-white">STUDENT MODE ONLY</span>
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-primary-ink">For med students: practice OLDCARTS</h2>
+                <span className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] font-bold text-white">Med students only</span>
               </div>
-              <p className="mt-1 text-sm text-dim">Practice asking each element explicitly. Weak answers here are where real histories fail.</p>
+              <p className="mt-1 text-sm text-dim">Ask each question out loud and listen carefully. Skipping one is where real patient histories go wrong.</p>
               <dl className="mt-4 overflow-hidden rounded-2xl border border-line">
                 <div className="grid border-b border-line bg-primary px-4 py-2 font-mono text-[10px] font-bold tracking-widest text-white sm:grid-cols-[190px_1fr]">
-                  <span>OLDCARTS ELEMENT</span><span className="hidden sm:block">ASK THIS / LISTEN FOR</span>
+                  <span>Question</span><span className="hidden sm:block">What to ask / listen for</span>
                 </div>
                 {[
                   ['O — Onset', m.student.oldcarts.onset],
@@ -143,14 +142,14 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
                 ))}
               </dl>
 
-              <h3 className="mt-6 font-display font-extrabold tracking-tight text-ink">Key Differential Categories to Ask About</h3>
+              <h3 className="mt-6 font-display font-extrabold tracking-tight text-ink">Other conditions to consider</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {m.student.differentials.map((d) => (
                   <li key={d} className="rounded-full border border-primary/25 bg-primary-soft px-3 py-1 text-[13px] font-medium text-primary-ink">{d}</li>
                 ))}
               </ul>
 
-              <h3 className="mt-6 font-display font-extrabold tracking-tight text-danger">Clinical Red-Flag Reasoning</h3>
+              <h3 className="mt-6 font-display font-extrabold tracking-tight text-danger">Why the warning signs matter</h3>
               <ul className="mt-2 space-y-2">
                 {m.student.clinicalRedFlagReasoning.map((r) => (
                   <li key={r} className="flex gap-2 rounded-xl bg-danger-soft px-3 py-2 text-sm leading-relaxed text-dim">
@@ -159,7 +158,7 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
                 ))}
               </ul>
 
-              <h3 className="mt-6 font-display font-extrabold tracking-tight text-ink">History-Taking Pearls</h3>
+              <h3 className="mt-6 font-display font-extrabold tracking-tight text-ink">Exam tips</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-dim">
                 {m.student.historyPearls.map((p) => <li key={p}>{p}</li>)}
               </ul>
@@ -168,7 +167,7 @@ export function ModuleDetail({ module: m, mode, onClose, onResearch, onAddToPrep
 
           {!isStudent && (
             <p className="mt-5 rounded-2xl border border-dashed border-primary/40 bg-primary-soft px-4 py-3 text-center text-sm text-primary-ink">
-              Med students: switch to <strong>Medical Student Study Mode</strong> at the top to reveal OLDCARTS prompts, differentials, and clinical red-flag reasoning for this topic.
+              Studying medicine? Switch to <strong>Med student</strong> mode at the top to unlock OLDCARTS practice questions, other conditions to consider, and why each warning sign matters.
             </p>
           )}
 

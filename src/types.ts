@@ -36,6 +36,8 @@ export interface SymptomModule {
   verdictLabel: string;
   /** Plain-language explanation for Patient Mode */
   patientSummary: string;
+  /** One plain-English sentence shown on browse cards */
+  cardSummary: string;
   myth: string;
   mythSourceNote: string;
   reality: string;

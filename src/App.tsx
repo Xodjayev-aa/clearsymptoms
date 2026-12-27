@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, Check, ClipboardList, Moon, Plus, RotateCcw, Search, ShieldAlert, Sun,
+  ArrowRight, Check, ClipboardList, Moon, Plus, Search, ShieldAlert, Sun, X,
 } from 'lucide-react';
-import { MODULES, SYSTEM_CATEGORIES, BODY_REGIONS, VERDICT_STYLES } from './data/modules';
+import { MODULES, BODY_REGIONS, VERDICT_STYLES } from './data/modules';
 import type { AudienceMode, Verdict } from './types';
 import { ModuleDetail } from './components/ModuleDetail';
 import { PrepBuilder } from './components/PrepBuilder';
 import { PrepDrawer } from './components/PrepDrawer';
-import { MythBusterCard } from './components/MythBusterCard';
 import { ModuleIcon } from './components/ModuleIcon';
 import { useVisitPrep } from './lib/useVisitPrep';
 import { ResearchLookup } from './components/ResearchLookup';
@@ -19,6 +18,20 @@ type Theme = 'dark' | 'light';
 
 const SEARCH_EXAMPLES = ['dizziness', 'burn first aid', 'antibiotics', 'headache'];
 
+/* Plain labels for the short quote shown on each browse card */
+const MYTH_LABEL: Record<Verdict, string> = {
+  debunked: 'Popular myth:',
+  context: 'Often believed:',
+  backed: 'Common advice (true):',
+};
+
+/* Simple orientation strip: how this page works, in three steps */
+const STEPS: [string, string, string][] = [
+  ['1', 'Find your symptom', 'Search above, or tap where you feel it.'],
+  ['2', 'Check myth vs. evidence', 'See what people believe — and what doctors actually say.'],
+  ['3', 'Take a sheet to your doctor', 'Add anything familiar, then download a one-page PDF.'],
+];
+
 export default function App() {
   const prep = useVisitPrep();
   const [theme, setTheme] = useState<Theme>('dark');
@@ -27,11 +40,8 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [systemCategory, setSystemCategory] = useState<string>('All');
   const [bodyRegion, setBodyRegion] = useState<string | null>(null);
-  const [verdictFilter, setVerdictFilter] = useState<'all' | Verdict>('all');
   const [researchQuery, setResearchQuery] = useState('');
-  const [featuredIdx, setFeaturedIdx] = useState(0);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   /* Theme: apply to <html data-theme> + persist */
@@ -42,13 +52,13 @@ export default function App() {
     try { localStorage.setItem('clearsymptom-theme', theme); } catch { /* private mode */ }
   }, [theme]);
 
-  /* Scroll lock while the clinical breakdown modal is open */
+  /* Scroll lock while a symptom topic is open */
   useEffect(() => {
     document.body.style.overflow = selectedId ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [selectedId]);
 
-  /* Keyboard: "/" jumps to search; Escape closes modal, then drawer */
+  /* Keyboard: "/" jumps to search; Escape closes topic, then drawer */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && selectedId) { setSelectedId(null); return; }
@@ -66,43 +76,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedId, drawerOpen]);
 
-  const debunked = useMemo(() => MODULES.filter((m) => m.verdict === 'debunked'), []);
-  const featured = debunked[featuredIdx % debunked.length];
-
+  /* One simple way to browse: search box + body-area tiles */
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
     return MODULES.filter((m) => {
-      if (systemCategory !== 'All' && m.systemCategory !== systemCategory) return false;
       if (bodyRegion && m.bodyRegion !== bodyRegion) return false;
-      if (verdictFilter !== 'all' && m.verdict !== verdictFilter) return false;
       if (!q) return true;
-      const hay = `${m.title} ${m.patientSummary} ${m.myth} ${m.reality} ${m.category} ${m.systemCategory} ${m.bodyRegion} ${m.redFlags.join(' ')}`.toLowerCase();
+      const hay = `${m.title} ${m.cardSummary} ${m.patientSummary} ${m.myth} ${m.reality} ${m.redFlags.join(' ')}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [search, systemCategory, bodyRegion, verdictFilter]);
+  }, [search, bodyRegion]);
 
   const selected = MODULES.find((m) => m.id === selectedId) ?? null;
-  const counts = useMemo(() => ({
-    debunked: debunked.length,
-    context: MODULES.filter((m) => m.verdict === 'context').length,
-    backed: MODULES.filter((m) => m.verdict === 'backed').length,
-  }), [debunked.length]);
 
   const regionCounts = useMemo(() => {
     const map: Record<string, number> = {};
     MODULES.forEach((m) => { map[m.bodyRegion] = (map[m.bodyRegion] ?? 0) + 1; });
     return map;
   }, []);
-  const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = {};
-    MODULES.forEach((m) => { map[m.systemCategory] = (map[m.systemCategory] ?? 0) + 1; });
-    return map;
-  }, []);
 
   const gotoResearch = (q: string) => { setResearchQuery(q); setTab('research'); setDrawerOpen(false); setSelectedId(null); };
   const addToPrep = (title: string) => { prep.addSymptom(title); setSelectedId(null); setDrawerOpen(true); };
-  const clearFilters = () => { setSearch(''); setSystemCategory('All'); setBodyRegion(null); setVerdictFilter('all'); };
-  const hasFilters = search.trim() !== '' || systemCategory !== 'All' || bodyRegion !== null || verdictFilter !== 'all';
+  const clearFilters = () => { setSearch(''); setBodyRegion(null); };
+  const hasFilters = search.trim() !== '' || bodyRegion !== null;
+  const resultText = `Showing ${filtered.length} of ${MODULES.length} symptoms${bodyRegion ? ` in ${bodyRegion}` : ''}${search.trim() ? ` matching "${search.trim()}"` : ''}`;
 
   const tabBtn = (t: Tab, label: string) => (
     <button
@@ -128,8 +125,8 @@ export default function App() {
 
           <nav className="mx-auto hidden items-center gap-1 lg:flex" aria-label="Main">
             {tabBtn('explore', 'Explore Symptoms')}
-            {tabBtn('prep', 'Visit Prep Builder')}
-            {tabBtn('research', 'PubMed & FDA Lookup')}
+            {tabBtn('prep', 'Doctor Visit Prep')}
+            {tabBtn('research', 'Search Evidence')}
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
@@ -149,7 +146,7 @@ export default function App() {
                 aria-label="Medical Student Study Mode (OLDCARTS)"
                 className={`rounded-full px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 ${mode === 'student' ? 'bg-ink text-canvas shadow' : 'text-dim hover:text-ink'}`}
               >
-                Med Student (OLDCARTS)
+                Med student
               </button>
             </div>
 
@@ -160,7 +157,7 @@ export default function App() {
               className="flex h-9 items-center gap-2 rounded-full border border-primary/40 bg-primary-soft px-3.5 text-[13px] font-bold text-primary-ink transition hover:bg-primary hover:text-white active:scale-[0.97]"
             >
               <ClipboardList size={16} aria-hidden />
-              <span className="hidden sm:inline">Prep Sheet</span>
+              <span className="hidden sm:inline">Doctor sheet</span>
               <span key={sheetCount} className="animate-pop-in rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tnum">{sheetCount}</span>
             </button>
 
@@ -178,8 +175,8 @@ export default function App() {
         {/* Mobile nav row */}
         <nav className="flex items-center gap-1 overflow-x-auto border-t border-line px-4 py-1.5 lg:hidden" aria-label="Main mobile">
           {tabBtn('explore', 'Explore Symptoms')}
-          {tabBtn('prep', 'Visit Prep Builder')}
-          {tabBtn('research', 'PubMed & FDA Lookup')}
+          {tabBtn('prep', 'Doctor Visit Prep')}
+          {tabBtn('research', 'Search Evidence')}
         </nav>
       </header>
 
@@ -199,13 +196,10 @@ export default function App() {
                   <em className="font-serif font-medium italic tracking-normal text-primary-ink">evidence.</em>
                 </h1>
                 <p className="mt-4 max-w-xl text-[16px] leading-[1.7] text-dim">
-                  Separate viral remedies from what actually works — then walk into your appointment with a clear, one-page brief. No account. Nothing leaves your device.
+                  Lots of health advice online is simply wrong. We checked 24 common symptoms against medical
+                  evidence — what is true, what helps at home, and when to see a doctor. No account, and
+                  nothing leaves your device.
                 </p>
-                <div className="tnum mt-5 flex flex-wrap gap-2 font-mono text-[11px] font-bold">
-                  <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.debunked.badge}`}>{counts.debunked} DEBUNKED MYTHS</span>
-                  <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.context.badge}`}>{counts.context} CONTEXT MATTERS</span>
-                  <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.backed.badge}`}>{counts.backed} EVIDENCE-BACKED</span>
-                </div>
 
                 {/* Glassmorphic command search */}
                 <div className="mt-6 rounded-2xl border border-line-strong bg-surface/70 p-1.5 shadow-lg ring-1 ring-white/5 backdrop-blur-xl">
@@ -229,17 +223,26 @@ export default function App() {
                   ))}
                   <span className="ml-auto hidden font-mono text-[10px] tracking-wide sm:block">PRESS / TO SEARCH</span>
                 </div>
+
+                {/* How it works, in three steps */}
+                <ol className="mt-6 grid gap-2.5 sm:grid-cols-3" aria-label="How ClearSymptom works">
+                  {STEPS.map(([n, t, d]) => (
+                    <li key={n} className="flex items-start gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+                      <span className="tnum flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft font-mono text-[12px] font-bold text-primary-ink">{n}</span>
+                      <span>
+                        <span className="block text-[13.5px] font-bold leading-snug text-ink">{t}</span>
+                        <span className="mt-0.5 block text-[12.5px] leading-relaxed text-dim">{d}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </section>
 
-              {/* Body-system cards (5-column) */}
-              <section aria-label="Quick select by body system" className="pt-8">
+              {/* Body-area tiles: one tap filters the list */}
+              <section aria-label="Filter by body area" className="pt-8">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">START WITH A BODY SYSTEM</h2>
-                  {bodyRegion && (
-                    <button onClick={() => setBodyRegion(null)} className="font-mono text-[11px] font-bold text-primary-ink underline underline-offset-2 hover:text-primary">
-                      CLEAR FILTER
-                    </button>
-                  )}
+                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">WHERE DO YOU FEEL IT?</h2>
+                  <span className="hidden text-xs text-faint sm:block">Tap an area to filter the list below</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
                   {BODY_REGIONS.map((r) => {
@@ -255,61 +258,34 @@ export default function App() {
                         </span>
                         <span className="mt-3 block font-display text-[14px] font-extrabold leading-tight tracking-tight text-ink">{r.label}</span>
                         <span className="mt-1 block text-[11.5px] leading-snug text-faint">{r.blurb}</span>
-                        <span className="mt-2 block font-mono text-[10px] font-bold text-faint">{regionCounts[r.id] ?? 0} TOPICS</span>
+                        <span className="tnum mt-2 block font-mono text-[10px] font-bold text-faint">{regionCounts[r.id] ?? 0} topics</span>
                       </button>
                     );
                   })}
                 </div>
-              </section>
 
-              {/* Featured Myth Check */}
-              <section className="pt-8" aria-label="Featured myth check">
-                <div className="mb-3 flex items-center justify-between gap-3">
-                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">ONE MYTH, CHECKED</h2>
-                  <button
-                    onClick={() => setFeaturedIdx((i) => i + 1)}
-                    className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-[11px] font-bold text-dim transition hover:border-primary hover:text-primary-ink active:scale-[0.97]"
-                  >
-                    <RotateCcw size={12} aria-hidden /> NEXT MYTH ({(featuredIdx % debunked.length) + 1}/{debunked.length})
-                  </button>
-                </div>
-                <MythBusterCard key={featured.id} module={featured} onResearch={gotoResearch} />
-              </section>
-
-              {/* Category pills + verdict */}
-              <section aria-label="Filter topics" className="pt-8">
-                <div className="slim-scroll flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Filter by category">
-                  <button onClick={() => setSystemCategory('All')} aria-pressed={systemCategory === 'All'}
-                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-bold transition active:scale-[0.98] ${systemCategory === 'All' ? 'bg-ink text-canvas shadow-sm' : 'border border-line bg-surface text-dim hover:border-primary hover:text-ink'}`}>
-                    All topics <span className="font-mono text-[10px] opacity-70">24</span>
-                  </button>
-                  {SYSTEM_CATEGORIES.map((c) => (
-                    <button key={c.id} onClick={() => setSystemCategory(c.id)} aria-pressed={systemCategory === c.id}
-                      className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-bold transition active:scale-[0.98] ${systemCategory === 'All' ? '' : ''} ${systemCategory === c.id ? 'bg-primary text-white shadow-sm' : 'border border-line bg-surface text-dim hover:border-primary hover:text-ink'}`}>
-                      <ModuleIcon iconKey={c.icon} size={15} /> {c.label} <span className="font-mono text-[10px] opacity-70">{categoryCounts[c.id] ?? 0}</span>
+                {/* Result count + single clear control */}
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <p className="text-sm text-dim" role="status">{resultText}</p>
+                  {hasFilters && filtered.length > 0 && (
+                    <button
+                      onClick={clearFilters}
+                      className="flex items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-bold text-primary-ink transition hover:border-primary active:scale-[0.97]"
+                    >
+                      <X size={12} strokeWidth={2.6} aria-hidden /> Show all symptoms
                     </button>
-                  ))}
-                  <span className="mx-1 hidden w-px shrink-0 bg-line-strong sm:block" aria-hidden />
-                  {([['all', 'All verdicts'], ['debunked', 'Debunked'], ['context', 'Context'], ['backed', 'Backed']] as const).map(([v, label]) => (
-                    <button key={v} onClick={() => setVerdictFilter(v)} aria-pressed={verdictFilter === v}
-                      className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 font-mono text-[11px] font-bold transition ${verdictFilter === v ? 'bg-ink text-canvas' : 'border border-line bg-surface text-dim hover:border-line-strong hover:text-ink'}`}>
-                      {label}
-                    </button>
-                  ))}
+                  )}
                 </div>
-                <p className="mt-1.5 font-mono text-[11px] tracking-wide text-faint">
-                  {filtered.length} OF {MODULES.length} TOPICS{bodyRegion ? ` / ${bodyRegion.toUpperCase()}` : ''}{systemCategory !== 'All' ? ` / ${systemCategory.toUpperCase()}` : ''}
-                </p>
               </section>
 
-              {/* Symptom cards — spacious 2-column grid */}
+              {/* Symptom cards */}
               <section className="py-5" aria-label="Symptom topics">
                 {filtered.length === 0 ? (
                   <div className="rounded-3xl border border-dashed border-line-strong bg-surface px-4 py-12 text-center">
                     <Search size={26} className="mx-auto text-faint" aria-hidden />
-                    <p className="mt-2 font-display font-bold text-ink">No topics match those filters.</p>
-                    <p className="mt-1 text-sm text-dim">Try a shorter word (“burn”, “fever”, “pain”) or clear the filters.</p>
-                    <button onClick={clearFilters} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-strong">Clear all filters</button>
+                    <p className="mt-2 font-display font-bold text-ink">No symptoms match that search.</p>
+                    <p className="mt-1 text-sm text-dim">Try a shorter word, like &ldquo;burn&rdquo;, &ldquo;fever&rdquo; or &ldquo;pain&rdquo; — or show everything.</p>
+                    <button onClick={clearFilters} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-strong">Show all symptoms</button>
                   </div>
                 ) : (
                   <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -326,25 +302,22 @@ export default function App() {
                             <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary/20 bg-primary-soft text-primary-ink">
                               <ModuleIcon iconKey={m.icon} size={23} />
                             </span>
-                            <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${v.badge}`}>{m.verdictLabel}</span>
+                            <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${v.badge}`}>{v.label}</span>
                           </span>
-                          <p className="mt-4 font-mono text-[10px] font-bold tracking-widest text-faint">
-                            {m.systemCategory.toUpperCase()} / {m.bodyRegion.toUpperCase()}
-                          </p>
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); setSelectedId(m.id); }}
-                            className="mt-1.5 text-left font-display text-[18px] font-extrabold leading-snug tracking-tight text-ink transition group-hover:text-primary-ink"
+                            className="mt-4 text-left font-display text-[18px] font-extrabold leading-snug tracking-tight text-ink transition group-hover:text-primary-ink"
                           >
                             {m.title}
                           </button>
-                          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-dim">{m.patientSummary}</p>
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-dim">{m.cardSummary}</p>
                           <p className="mt-4 rounded-2xl border border-danger/15 bg-danger-soft px-3.5 py-2.5 text-[13px] leading-relaxed text-dim">
-                            <span className="font-bold text-danger">Myth:</span> {m.myth.slice(0, 105)}{m.myth.length > 105 ? '...' : ''}
+                            <span className="font-bold text-danger">{MYTH_LABEL[m.verdict]}</span> {m.myth.slice(0, 90)}{m.myth.length > 90 ? '...' : ''}
                           </p>
                           <span className="mt-auto flex items-center justify-between gap-2 pt-5 text-[13px]">
-                            <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-danger">
-                              <ShieldAlert size={14} aria-hidden /> {m.redFlags.length} RED FLAGS
+                            <span className="flex items-center gap-1.5 text-[12px] font-semibold text-danger">
+                              <ShieldAlert size={14} aria-hidden /> {m.redFlags.length} warning signs
                             </span>
                             <span className="flex items-center gap-2.5">
                               <button
@@ -353,10 +326,10 @@ export default function App() {
                                 className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold transition active:scale-[0.96] ${inSheet ? 'bg-primary text-white' : 'border border-primary/50 bg-primary-soft text-primary-ink hover:bg-primary hover:text-white'}`}
                               >
                                 {inSheet ? <Check size={13} strokeWidth={3} aria-hidden /> : <Plus size={13} strokeWidth={3} aria-hidden />}
-                                {inSheet ? 'In sheet' : 'Add to sheet'}
+                                {inSheet ? 'Added' : 'Add'}
                               </button>
                               <span className="flex items-center gap-1 font-bold text-primary-ink">
-                                {mode === 'student' ? 'OLDCARTS' : 'Breakdown'} <ArrowRight size={15} aria-hidden />
+                                {mode === 'student' ? 'Practice OLDCARTS' : 'Read more'} <ArrowRight size={15} aria-hidden />
                               </span>
                             </span>
                           </span>
@@ -370,9 +343,9 @@ export default function App() {
               <section className="pb-10">
                 <div className="grid gap-4 md:grid-cols-3">
                   {[
-                    ['01', 'Guess, then check', 'Every Myth Check hides the verdict until you call True or Myth — then shows evidence confidence and PubMed/OpenFDA sources.'],
-                    ['02', 'Spot red flags fast', 'A high-visibility red-flag panel tops every clinical breakdown. Red flag present? Get care now — do not wait.'],
-                    ['03', 'Arrive prepared', 'Tap Prep Sheet (top right) anytime. It fills in as you explore, and exports to a one-page PDF for your doctor.'],
+                    ['01', 'Check the claim', 'Tap any symptom to see the popular claim next to what medical evidence actually says — with sources you can open.'],
+                    ['02', 'Know the warning signs', 'Every topic lists the symptoms that mean get care now, and the ones that mean book a doctor soon.'],
+                    ['03', 'Arrive prepared', 'Tap Doctor sheet at the top right any time. Add anything familiar as you browse, then download a one-page PDF to hand to your doctor.'],
                   ].map(([n, t, d]) => (
                     <div key={t} className="rounded-3xl border border-line bg-surface p-5">
                       <p className="font-mono text-[11px] font-bold tracking-widest text-primary-ink">{n}</p>
@@ -384,11 +357,8 @@ export default function App() {
                 {mode === 'student' && (
                   <p className="animate-pop-in mt-4 flex items-start gap-2.5 rounded-2xl border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-primary-ink">
                     <ModuleIcon iconKey="Brain" size={17} className="mt-0.5 shrink-0" />
-                    <span><strong>Med Student (OLDCARTS) mode is on:</strong> open any topic for Onset, Location, Duration, Character, Aggravating/Relieving, Timing and Severity prompts, differentials, and red-flag reasoning.</span>
+                    <span><strong>Med student mode is on.</strong> Each topic now adds OLDCARTS questions to practice, other conditions to consider, and why the warning signs matter.</span>
                   </p>
-                )}
-                {hasFilters && (
-                  <button onClick={clearFilters} className="mt-4 font-mono text-[11px] font-bold text-primary-ink underline underline-offset-2">CLEAR ALL FILTERS</button>
                 )}
               </section>
             </main>
@@ -403,13 +373,11 @@ export default function App() {
           )}
         </div>
 
-        {/* Right sticky column (32%) — Doctor Visit Prep Sheet */}
-        <div className="lg:sticky lg:top-24 lg:w-[32%] lg:min-w-[350px] lg:shrink-0 lg:self-start lg:pt-8">
-          <PrepDrawer prep={prep} open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-        </div>
+        {/* Doctor Visit Prep Sheet — on-demand slide-over drawer (fixed, overlay) */}
+        <PrepDrawer prep={prep} open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       </div>
 
-      {/* Clinical Breakdown modal */}
+      {/* Symptom topic modal */}
       {selected && (
         <ModuleDetail
           module={selected}
@@ -426,7 +394,7 @@ export default function App() {
         className="no-print fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-3 pl-4 pr-5 text-sm font-extrabold text-canvas shadow-xl transition active:scale-[0.97] lg:hidden"
         aria-label={`Open your doctor visit sheet, ${sheetCount} symptoms selected`}
       >
-        <ClipboardList size={18} aria-hidden /> Doctor Sheet
+        <ClipboardList size={18} aria-hidden /> My doctor sheet
         <span className="rounded-full bg-primary px-2 py-0.5 font-mono text-[11px] font-bold text-white">{sheetCount}</span>
       </button>
 

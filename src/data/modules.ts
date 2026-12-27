@@ -33,7 +33,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Neurological',
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Feeling faint, unsteady, or like the room is spinning. Often minor — but new or worsening dizziness should be checked by a doctor.',
     icon: 'Orbit',
     patientSummary:
       'Feeling lightheaded when you stand, the room spinning, or unsteady walking can have many everyday causes — standing up too fast, dehydration, low blood sugar, missed meals, poor sleep, or a side effect of medicine. It is often brief and settles with rest, fluids, and sitting down. New, repeated, or worsening dizziness deserves a doctor visit because ear, blood-pressure, heart, and nerve causes look similar at first.',
@@ -105,7 +106,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Whole Body',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Waking up drenched in sweat, or feeling tired for weeks. One hot night is normal; repeated drenching sweats need a check.',
     icon: 'Moon',
     patientSummary:
       'Waking drenched in sweat at night or feeling drained for weeks has many possible explanations — a warm room, fever, hormonal changes, stress, poor sleep, thyroid or blood-sugar problems, infections, or medicines. One hot night is common. Repeated drenching sweats with weight loss, fever, or swollen glands should be checked promptly rather than slept off for months.',
@@ -174,7 +176,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Cardio & Chest',
     bodyRegion: 'Chest & Breathing',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Sharp chest pain you can point to. Often a muscle or rib problem — but chest pain can be serious, so err on the side of caution.',
     icon: 'HeartPulse',
     patientSummary:
       'A sharp pain you can point to, that changes when you press the ribs or breathe in, often comes from the chest wall, a strained muscle, or inflammation where ribs meet cartilage. Heart pain more often feels like pressure, squeezing, or heaviness in the centre of the chest, may spread to arm, jaw, or back, and can come with sweating, nausea, or breathlessness. The overlap is real — when in doubt, treat new chest pain as urgent and get checked the same day.',
@@ -242,7 +245,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Neurological',
     bodyRegion: 'Head & Neuro',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'A headache that explodes to its worst in seconds. This is an emergency until proven otherwise — do not just sleep it off.',
     icon: 'Zap',
     patientSummary:
       'A headache that explodes to maximum intensity in seconds to a minute, or feels unlike any headache you have had before, is treated as an emergency until proven otherwise. Migraine is common and usually builds gradually, but a sudden thunderclap headache can be caused by bleeding around the brain or other serious problems. Do not just take a painkiller and sleep it off.',
@@ -310,7 +314,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Neurological',
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Pins and needles in your hands. Usually settles within minutes; tingling that lasts or keeps coming back needs a look.',
     icon: 'Hand',
     patientSummary:
       'Pins-and-needles after sleeping on an arm usually settles in minutes as blood flow and nerve pressure normalize. Persistent tingling — one hand, both hands, specific fingers, or with weakness, dropping objects, or neck pain — has different causes: a pinched wrist nerve (carpal tunnel), neck nerve irritation, vitamin B12 or thyroid problems, diabetes, or medicine effects. Pattern matters more than the word “tingling.”',
@@ -379,7 +384,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'First Aid & Myths',
     bodyRegion: 'Skin & First Aid',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'For a minor burn, cool running water is the most helpful first step. Butter and ice make burns worse.',
     icon: 'Flame',
     patientSummary:
       'For a minor kitchen burn, cool (not icy) running water promptly is the single most helpful first step. Butter traps heat, can infect the burn, and makes hospital assessment harder. Ice can damage skin further and worsen injury. Gentle cooling, covering loosely with a clean dressing, and pain relief are the evidence-based basics for small superficial burns.',
@@ -447,7 +453,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Head & Neuro',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Most sore throats are caused by viruses. Antibiotics do not kill viruses — and using them anyway causes real harm.',
     icon: 'Pill',
     patientSummary:
       'Most sore throats are caused by viruses, and antibiotics do not kill viruses. Unnecessary antibiotics cause side effects like diarrhoea and rash, disrupt gut bacteria, and drive antibiotic resistance that makes real bacterial infections harder to treat. Some sore throats are bacterial (for example strep throat) and do need antibiotics — a clinician can test and decide rather than guessing.',
@@ -514,7 +521,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'First Aid & Myths',
     bodyRegion: 'Skin & First Aid',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Pinch your nose and lean slightly forward for 10-15 minutes. Tilting your head back makes nosebleeds worse.',
     icon: 'Droplets',
     patientSummary:
       'When a nosebleed starts, lean slightly forward, pinch the soft part of your nose, and breathe through your mouth for 10–15 minutes. Tilting your head back sends blood down your throat, which can cause nausea or vomiting and hides how much blood you are losing. Most nosebleeds stop with correct pressure; bleeding that will not stop needs medical care.',
@@ -582,7 +590,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Digestive',
     verdict: 'backed',
-    verdictLabel: 'Evidence-Backed',
+    verdictLabel: 'True',
+    cardSummary: 'Vomiting or diarrhoea drains your fluids. Small, frequent sips of oral rehydration solution help your body absorb water better.',
     icon: 'GlassWater',
     patientSummary:
       'When vomiting or diarrhoea drains fluids, oral rehydration solution (ORS) — water with the right balance of salt and sugar — helps you absorb fluid better than water alone. Signs you need fluids include thirst, dark urine, dry mouth, and urinating less often. Small frequent sips beat large gulps when your stomach is upset. Severe dehydration still needs urgent care.',
@@ -650,7 +659,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Whole Body',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'A fever means your body is fighting something. How ill you feel matters more than the exact number on the thermometer.',
     icon: 'Thermometer',
     patientSummary:
       'Fever is your body raising its thermostat to fight infection — the number alone matters less than how ill you feel and what else is present. Many adult fevers from colds settle in a few days with rest and fluids. Fever with stiffness, rash, breathing difficulty, confusion, dehydration, or a pattern that lasts beyond a few days needs medical assessment. Cold sponges and alcohol rubs are not recommended.',
@@ -718,7 +728,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Whole Body',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Sudden low back pain usually improves faster with gentle movement. Days in bed actually slow recovery.',
     icon: 'PersonStanding',
     patientSummary:
       'Most sudden low back pain from muscle strain improves faster if you keep moving gently rather than staying in bed for days. Short rest (a day or two) for severe pain is fine, but prolonged bed rest weakens muscles and stiffens the back. Walking, heat or cold for comfort, and avoiding heavy twisting/lifting usually help. Back pain with leg weakness, bladder changes, or fever needs urgent assessment.',
@@ -787,7 +798,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Cardio & Chest',
     bodyRegion: 'Chest & Breathing',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Colds usually clear up in 7-10 days. Fluids and rest help most; antibiotics and vitamin megadoses do not cure a cold.',
     icon: 'Wind',
     patientSummary:
       'There is no good evidence you should starve a cold or force-feed a fever. Eat and drink as tolerated — fluids matter most when fever or a stuffy nose reduces appetite. Most colds resolve in 7–10 days; cough can linger a few weeks. Antibiotics and vitamin megadoses do not cure viral colds. Honey in warm tea can soothe a cough for adults and children over 12 months.',
@@ -855,7 +867,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Cardio & Chest',
     bodyRegion: 'Digestive',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'A burning feeling behind your breastbone after meals. Smaller evening meals and avoiding your triggers usually help.',
     icon: 'FlameKindling',
     patientSummary:
       'Heartburn is a burning discomfort behind the breastbone after meals, lying flat, or bending — often triggered by large/spicy/fatty meals, alcohol, caffeine, smoking, or late eating. Occasional heartburn eases with smaller evening meals, not lying down soon after eating, and avoiding personal triggers. Baking soda water neutralizes acid briefly but brings sodium load and rebound acid, and frequent heartburn can injure the food pipe — both need a better plan.',
@@ -923,7 +936,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Neurological',
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Melatonin helps mainly with jet lag and shift work. For ongoing insomnia, sleep habits matter more than supplements.',
     icon: 'BedDouble',
     patientSummary:
       'Short-term poor sleep after stress, travel, illness, or schedule change is common. Melatonin supplements are often marketed as sleeping pills, but they mainly nudge sleep timing and help jet lag circadian shifts more than chronic insomnia — and products vary widely in dose quality. CBT-I (cognitive behavioral therapy for insomnia), regular wake times, daylight, exercise, and limiting naps/caffeine/alcohol have stronger evidence for lasting improvement.',
@@ -992,7 +1006,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'First Aid & Myths',
     bodyRegion: 'Skin & First Aid',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'A new rash or hives can have many causes. Watch closely for swelling or breathing trouble — those need urgent care.',
     icon: 'Bandage',
     patientSummary:
       'Hives are raised, itchy welts that come and go within hours, often triggered by infections, foods, medicines, pressure, or heat. Many rashes settle with moisturizer, avoiding scratching and new irritants, and antihistamines for itch. A rash with swelling of lips/tongue, breathing trouble, blistering, skin pain, fever, or purple spots that do not fade under pressure needs urgent care — those patterns suggest allergy emergencies or serious illness.',
@@ -1061,7 +1076,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Digestive',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Stomach flu usually passes in a few days. Small sips of fluid help more than the old BRAT diet of bananas and toast.',
     icon: 'Virus',
     patientSummary:
       '“Stomach flu” is usually viral gastroenteritis, not influenza. The strict BRAT diet (bananas, rice, applesauce, toast) is outdated because it is low in nutrients and fluids and often unnecessary. As soon as you can, small frequent sips of oral rehydration solution plus regular light foods as tolerated work better. Antibiotics do not treat viral stomach flu.',
@@ -1129,7 +1145,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Whole Body',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Achy joints are common, but a hot, swollen, or very painful joint needs prompt medical attention.',
     icon: 'Bone',
     patientSummary:
       'Achy knees after activity or a sprained ankle usually needs rest, ice/heat as appropriate, elevation, and gradual movement. A hot, swollen, severely painful single joint — especially with fever — is different: infection inside the joint destroys cartilage quickly and needs same-day care. Joint pain with morning stiffness over 30 minutes, swelling in several joints, or rash needs medical review for inflammatory arthritis.',
@@ -1198,7 +1215,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Head & Neuro',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Painkillers can dull tooth pain for a while, but they do not fix the cause. A dentist needs to see it.',
     icon: 'Cross',
     patientSummary:
       'Sensitivity to cold that fades in seconds differs from lingering pain, pain on biting, swelling, or pain that wakes you at night — the latter suggest deep decay, a cracked tooth, or infection around the root. Painkillers and salt-water rinses can bridge to a dentist, but they do not fix the source. Antibiotics help only when infection is spreading or systemic, and still need dental treatment.',
@@ -1266,7 +1284,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Whole Body',
     verdict: 'backed',
-    verdictLabel: 'Evidence-Backed',
+    verdictLabel: 'True',
+    cardSummary: 'A mild fever or sore arm after a vaccine is a normal immune response — usually gone within a day or two.',
     icon: 'Syringe',
     patientSummary:
       'A sore arm, tiredness, headache, or low fever for 1–3 days after vaccination is your immune system responding and usually settles with rest, fluids, and comfort measures. Severe symptoms are uncommon but real: signs of a severe allergic reaction (within minutes to hours) need emergency care, and fever that starts later, climbs high, or persists beyond a few days should be assessed — it may be an unrelated infection.',
@@ -1334,7 +1353,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Digestive',
     verdict: 'debunked',
-    verdictLabel: 'Debunked Myth',
+    verdictLabel: 'Myth',
+    cardSummary: 'Detox drinks and cleanses do not clean your kidneys. Healthy kidneys and liver already do that job around the clock.',
     icon: 'FlaskConical',
     patientSummary:
       'Healthy kidneys filter blood continuously — they do not need juice cleanses, detox teas, or cranberry megadoses to “flush toxins.” Pale-yellow urine with regular urination generally signals adequate hydration. Very dark, scant urine, blood, foam, swelling, or back/flank pain with fever are medical signals, not cleanse indications. Some supplements and NSAID overuse actually harm kidneys.',
@@ -1403,7 +1423,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Whole Body',
     verdict: 'backed',
-    verdictLabel: 'Evidence-Backed',
+    verdictLabel: 'True',
+    cardSummary: 'Taking antibiotics you do not need makes them stop working when you really do. Only take them when prescribed.',
     icon: 'ShieldAlert',
     patientSummary:
       'Antibiotics kill bacteria, not viruses, and bacteria learn to resist them. Resistance grows when antibiotics are taken unnecessarily, shared, saved for later, or bought over the counter without diagnosis. Modern guidance no longer pushes a fixed “always finish every tablet no matter what” slogan for every infection — courses should be as short as effective and reviewed with the prescriber. The safest rule: take exactly as prescribed, never share, and ask promptly if fever/illness is not improving.',
@@ -1471,7 +1492,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'General & Fatigue',
     bodyRegion: 'Digestive',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Period pain is common and often eases with heat and painkillers. Pain that disrupts your life deserves a check.',
     icon: 'Flower2',
     patientSummary:
       'Crampy lower-abdominal pain for 1–3 days around periods is common and often eases with heat, gentle movement, and pain relief taken early as directed. Pain that is new, steadily worsening year by year, occurs outside periods, causes fainting/vomiting, or prevents school/work despite treatment is not something to simply endure — endometriosis, fibroids, pelvic infection, and other causes need assessment.',
@@ -1539,7 +1561,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Infectious & ENT',
     bodyRegion: 'Digestive',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Burning when you pass urine, or needing to go often. Often a simple infection — get tested instead of guessing.',
     icon: 'Droplet',
     patientSummary:
       'Burning when urinating, urgency, frequency, and cloudy/foul urine often indicate a urinary tract infection, but kidney stones, dehydration, vaginitis, and sexually transmitted infections can mimic it. Drinking water helps comfort but does not cure bacterial UTI — antibiotics chosen by a clinician (guided by urine testing) do. Fever, back/flank pain, vomiting, or blood in urine suggests kidney involvement and needs prompt care.',
@@ -1608,7 +1631,8 @@ export const MODULES: SymptomModule[] = [
     systemCategory: 'Cardio & Chest',
     bodyRegion: 'Chest & Breathing',
     verdict: 'context',
-    verdictLabel: 'Context Matters',
+    verdictLabel: 'It depends',
+    cardSummary: 'Itchy eyes and sneezing usually mean allergies; fever and body aches usually mean a cold. The pattern tells them apart.',
     icon: 'Leaf',
     patientSummary:
       'Allergies tend to cause itchy, watery eyes and nose, sneezing fits, and clear mucus that follows pollen, dust, pets, or seasons — without fever. Colds cause sore throat, thicker mucus, body aches, and sometimes low fever over several days, regardless of exposure. Many people have both. Antihistamines and nasal steroid sprays help allergies when used correctly over time; antibiotics do not treat either.',
@@ -1671,9 +1695,9 @@ export const MODULES: SymptomModule[] = [
 ];
 
 export const VERDICT_STYLES: Record<string, { badge: string; label: string }> = {
-  debunked: { badge: 'border-danger/30 bg-danger-soft text-danger', label: 'Debunked Myth' },
-  context: { badge: 'border-warn/30 bg-warn-soft text-warn', label: 'Context Matters' },
-  backed: { badge: 'border-good/30 bg-good-soft text-good', label: 'Evidence-Backed' },
+  debunked: { badge: 'border-danger/30 bg-danger-soft text-danger', label: 'Myth' },
+  context: { badge: 'border-warn/30 bg-warn-soft text-warn', label: 'It depends' },
+  backed: { badge: 'border-good/30 bg-good-soft text-good', label: 'True' },
 };
 
 export function moduleById(id: string) {

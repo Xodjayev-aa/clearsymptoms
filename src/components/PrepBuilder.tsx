@@ -32,11 +32,11 @@ export function PrepBuilder({ prep }: Props) {
     <section className="py-2" aria-label="Doctor visit prep builder">
       <div className="rounded-3xl border border-line bg-surface px-6 py-5">
         <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold tracking-tight text-ink">
-          <ClipboardList size={22} className="text-primary-ink" aria-hidden /> What to Tell Your Doctor — Visit Prep Builder
+          <ClipboardList size={22} className="text-primary-ink" aria-hidden /> Build your one-page doctor sheet
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-dim">
-          Short appointments are easy to freeze in. Fill this in, then open your{' '}
-          <strong className="text-ink">Prep Sheet</strong> (top right, anytime) to preview and export a one-page brief. It updates with every change here. Nothing is uploaded; exports are generated on your device.
+          Answer a few questions below, then open your{' '}
+          <strong className="text-ink">doctor sheet</strong> (top right, any time) to preview and download a one-page summary. Everything stays on your device; nothing is uploaded.
         </p>
       </div>
 
@@ -83,13 +83,13 @@ export function PrepBuilder({ prep }: Props) {
         </div>
 
         <div>
-          <label className={labelCls} htmlFor="severity">4 / How severe is it right now? <span className="text-primary-ink">{state.severity}/10 — {severityWord(state.severity)}</span></label>
+          <label className={labelCls} htmlFor="severity">4 / How bad is it right now? <span className="text-primary-ink">{state.severity}/10 — {severityWord(state.severity)}</span></label>
           <input id="severity" type="range" min={1} max={10} value={state.severity} onChange={(e) => setField('severity', Number(e.target.value))} className="lux-range mt-3 w-full" aria-label="Severity 1 to 10" />
-          <div className="mt-1.5 flex justify-between font-mono text-[10px] tracking-wide text-faint"><span>1 / BARELY NOTICEABLE</span><span>5 / MODERATE</span><span>10 / WORST IMAGINABLE</span></div>
+          <div className="mt-1.5 flex justify-between font-mono text-[10px] tracking-wide text-faint"><span>1 barely noticeable</span><span>5 moderate</span><span>10 worst imaginable</span></div>
         </div>
 
         <fieldset>
-          <legend className={labelCls}>5 / Triggers / patterns you noticed</legend>
+          <legend className={labelCls}>5 / What seems to trigger it?</legend>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {TRIGGER_SUGGESTIONS.map((t) => {
               const on = state.triggers.includes(t);
@@ -115,7 +115,7 @@ export function PrepBuilder({ prep }: Props) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>6 / Current medications</label>
+            <label className={labelCls}>6 / Medicines you take</label>
             <textarea value={state.medications} onChange={(e) => setField('medications', e.target.value)} rows={3} placeholder={"e.g. Metformin twice daily\nIbuprofen occasionally\nVitamin D"} className={inputCls} />
             <p className="mt-1 text-xs text-faint">Include over-the-counter, vitamins, and herbal products.</p>
           </div>
