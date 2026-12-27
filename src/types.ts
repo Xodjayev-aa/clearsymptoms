@@ -1,0 +1,85 @@
+export type AudienceMode = 'patient' | 'student';
+export type Verdict = 'debunked' | 'context' | 'backed';
+
+export interface Oldcarts {
+  onset: string;
+  location: string;
+  duration: string;
+  character: string;
+  aggravatingRelieving: string;
+  timing: string;
+  severity: string;
+}
+
+export interface SymptomModule {
+  id: string;
+  title: string;
+  shortTitle: string;
+  category: string;
+  verdict: Verdict;
+  verdictLabel: string;
+  /** Plain-language explanation for Patient Mode */
+  patientSummary: string;
+  myth: string;
+  mythSourceNote: string;
+  reality: string;
+  realityDetail: string;
+  everydayMeaning: string;
+  safeHomeCare: string[];
+  avoid: string[];
+  redFlags: string[];
+  seeDoctorSoon: string[];
+  student: {
+    oldcarts: Oldcarts;
+    differentials: string[];
+    clinicalRedFlagReasoning: string[];
+    historyPearls: string[];
+  };
+  pubmedQuery: string;
+  drugQuery: string;
+  icon: string;
+}
+
+export interface VisitPrepInput {
+  selectedSymptoms: string[];
+  customSymptoms: string;
+  duration: string;
+  onset: string;
+  severity: number;
+  triggers: string[];
+  helps: string;
+  worsens: string;
+  medications: string;
+  allergies: string;
+  otherConditions: string;
+  questions: string;
+  patientName?: string;
+  visitDate?: string;
+}
+
+export interface PubMedArticle {
+  pmid: string;
+  title: string;
+  authors: string[];
+  journal: string;
+  year: string;
+  url: string;
+}
+
+export interface FdaLabel {
+  brandName: string;
+  genericName: string;
+  purpose: string;
+  warnings: string;
+  url: string;
+}
+
+export type ResearchStatus = 'ok' | 'offline' | 'empty' | 'idle' | 'loading';
+
+export interface ResearchResult {
+  status: ResearchStatus;
+  pubmed: PubMedArticle[];
+  fda: FdaLabel[];
+  message: string;
+  queriedAt: string;
+}

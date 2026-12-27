@@ -1,0 +1,62 @@
+# ClearSymptom
+
+**Zero-login, client-side health education, symptom-to-doctor prep guide, and medical myth-vs-fact explorer** — built with React, TypeScript, Tailwind CSS (v4), Vite, and jsPDF.
+
+ClearSymptom bridges two audiences:
+
+- **Patient / Everyday Care** — plain, reassuring language: what a symptom pattern commonly involves, safe at-home comfort steps, viral myths to avoid, and clear red-flag warning signs.
+- **Medical Student Study Mode** — structured **OLDCARTS** history-taking prompts (Onset, Location, Duration, Character, Aggravating/Relieving factors, Timing, Severity), differential categories, and clinical red-flag reasoning for every topic.
+
+## Features
+
+1. **Audience Mode Toggle** (top bar, persistent across views) — Patient vs. Medical Student rendering.
+2. **Symptom Explorer — 24 modules**, each with:
+   - “What People Say (Common Myth)” vs. “What Clinical Evidence Says (Medical Reality)” with **Debunked Myth / Context Matters / Evidence-Backed** badges,
+   - Safe At-Home Care & What to Avoid checklists,
+   - High-visibility **“When to Seek Immediate Care” red-flag alert box** + “Contact a doctor soon if…” guidance,
+   - Search + category + verdict filters, and student-only OLDCARTS / differentials / pearls.
+3. **Doctor Visit Prep Builder** — select symptoms, duration, onset, severity (1–10 slider), triggers, what helps/worsens, medications, allergies, conditions, and questions → live structured **Doctor Visit Summary Sheet**, exportable as **Printable PDF (jsPDF)**, **Markdown**, **Text**, clipboard copy, or print. All generated locally — nothing is uploaded.
+4. **Live PubMed & OpenFDA lookup** — NCBI PubMed E-Utilities (`esearch` + `esummary`) and OpenFDA Drug Label API (`api.fda.gov`), free/no-key, with **silent offline fallback** to curated references when offline or rate-limited (never fabricates live results).
+5. **Mandatory medical disclaimer** — the full mandated text appears in the persistent top banner, inside every symptom card/detail, in the footer, and in every exported summary & PDF (header box + closing + footer).
+
+> **Medical Disclaimer:** This information is for educational and visit-preparation purposes only and may be incomplete or inaccurate for your specific situation. It is NOT a medical diagnosis. Always contact a doctor, family physician, or qualified healthcare provider if your symptoms continue, feel unusual, or become worse—and seek emergency medical care immediately for severe warning signs.
+
+## The 24 modules
+
+Dizziness/lightheadedness · Night sweats & fatigue · Chest/rib-wall pain · Sudden severe (“worst ever”) headache · Tingling/numbness in hands · Burn first aid (butter/ice myth) · Antibiotics for viral sore throat · Nosebleed posture myth · Dehydration & oral rehydration · Fever in adults · Low back pain (bed-rest myth) · Colds & cough (“feed a fever”) · Heartburn remedies · Insomnia & melatonin · Rash & hives · Stomach flu / BRAT diet · Joint pain · Tooth pain · Vaccination fever · “Kidney detox” myths · Antibiotic resistance · Period pain · UTI symptoms · Allergy vs. cold.
+
+## Run locally
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # Vitest (21 tests)
+npm run build    # typecheck + production build → dist/
+```
+
+## Deploy (Vercel)
+
+This is a standard Vite SPA — no server code, no env vars needed:
+
+```bash
+npm run build
+npx vercel deploy --prod   # or import the repo in the Vercel dashboard; framework preset: Vite
+```
+
+`vercel.json` is included (SPA rewrites + long-cache assets). PubMed/OpenFDA are called directly from the browser (both support CORS, no key required), so no proxy is needed.
+
+## Tests
+
+Vitest + Testing Library (`src/lib/clearsymptom.test.tsx`, 21 tests) verify:
+
+- exactly 24 complete modules with all required fields,
+- mandated disclaimer wording & presence in banner, App chrome, every module detail, and all exports,
+- Patient vs. Student mode rendering (OLDCARTS/differentials only in Student mode),
+- Doctor Visit Summary generation (text/Markdown/PDF contain disclaimer, severity, meds/allergies),
+- PubMed/OpenFDA parsing and **offline/429 fallback handling** with injected mock fetch.
+
+## Tech notes
+
+- State is entirely client-side React state; prep-sheet contents never leave the device except via the user's own export.
+- Research lookup uses 9s abort timeouts and treats OpenFDA 404 (no match) as “no results”, not an outage.
+- Design: calm clinical-editorial — off-white/slate surfaces, teal & emerald evidence pills, rose myth badges, amber/red red-flag alerts. Solid colors only.
