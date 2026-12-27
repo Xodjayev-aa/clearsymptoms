@@ -57,7 +57,8 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-canvas: var(--bg);
   --color-surface: var(--surface);
@@ -137,6 +138,9 @@ body {
 .animate-fade-in { animation: fadeIn 0.25s ease both; }
 
 .confidence-bar-fill { transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.tnum { font-variant-numeric: tabular-nums; }
+.display-tight { letter-spacing: -0.022em; }
 
 input[type="range"].lux-range {
   -webkit-appearance: none;

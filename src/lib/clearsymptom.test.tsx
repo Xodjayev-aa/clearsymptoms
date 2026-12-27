@@ -256,7 +256,8 @@ describe('Visual overhaul: favicon, fonts & taxonomy', () => {
     expect(svg).toContain('polyline'); // ECG pulse line
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
     expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
-    expect(html).toContain('Plus+Jakarta+Sans');
+    expect(html).toContain('Fraunces');
+    expect(html).toContain('Inter');
     expect(html).toContain('JetBrains+Mono');
   });
 
@@ -322,7 +323,7 @@ describe('Body-region selector, category pills & "/" search shortcut', () => {
 
   it('pressing "/" focuses the instant search box', async () => {
     render(<App />);
-    const input = screen.getByPlaceholderText(/Search symptoms/i);
+    const input = screen.getByPlaceholderText(/Search a symptom/i);
     fireEvent.keyDown(document, { key: '/' });
     await new Promise((r) => setTimeout(r, 140));
     expect(input).toHaveFocus();
@@ -339,6 +340,9 @@ describe('Live Doctor Visit Sheet drawer', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Add .* to sheet/i })[0]);
     expect(preview().textContent).toContain('Unexplained dizziness');
     expect(preview().textContent).not.toContain('No symptom selected');
+    // Sheet is NOT forced on screen: adding from a card leaves the drawer closed, header badge counts it
+    expect(screen.getByTestId('prep-drawer')).toHaveAttribute('data-open', 'false');
+    expect(screen.getAllByText('1').length).toBeGreaterThanOrEqual(1);
 
     const slider = screen.getByLabelText(/Severity 1 to 10/i);
     fireEvent.change(slider, { target: { value: '8' } });
@@ -400,5 +404,17 @@ describe('Luxury redesign: zero emojis, theme toggle & clinical modal', () => {
     expect(screen.getByText(/Add to Doctor Visit Sheet/i)).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Prep Sheet as an on-demand drawer (not a persistent column)', () => {
+  it('stays off-screen until opened from the header; Escape closes it', () => {
+    render(<App />);
+    const drawer = screen.getByTestId('prep-drawer');
+    expect(drawer).toHaveAttribute('data-open', 'false');
+    fireEvent.click(screen.getByRole('button', { name: /Open doctor visit sheet/i }));
+    expect(drawer).toHaveAttribute('data-open', 'true');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(drawer).toHaveAttribute('data-open', 'false');
   });
 });

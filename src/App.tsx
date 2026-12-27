@@ -48,10 +48,11 @@ export default function App() {
     return () => { document.body.style.overflow = ''; };
   }, [selectedId]);
 
-  /* Keyboard: "/" jumps to search; Escape closes the modal */
+  /* Keyboard: "/" jumps to search; Escape closes modal, then drawer */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && selectedId) { setSelectedId(null); return; }
+      if (e.key === 'Escape' && drawerOpen) { setDrawerOpen(false); return; }
       if (e.key !== '/' || selectedId) return;
       const t = e.target as HTMLElement | null;
       const tag = t?.tagName;
@@ -63,7 +64,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId]);
+  }, [selectedId, drawerOpen]);
 
   const debunked = useMemo(() => MODULES.filter((m) => m.verdict === 'debunked'), []);
   const featured = debunked[featuredIdx % debunked.length];
@@ -99,7 +100,7 @@ export default function App() {
   }, []);
 
   const gotoResearch = (q: string) => { setResearchQuery(q); setTab('research'); setDrawerOpen(false); setSelectedId(null); };
-  const addToPrep = (title: string) => { prep.addSymptom(title); setDrawerOpen(true); };
+  const addToPrep = (title: string) => { prep.addSymptom(title); setSelectedId(null); setDrawerOpen(true); };
   const clearFilters = () => { setSearch(''); setSystemCategory('All'); setBodyRegion(null); setVerdictFilter('all'); };
   const hasFilters = search.trim() !== '' || systemCategory !== 'All' || bodyRegion !== null || verdictFilter !== 'all';
 
@@ -152,6 +153,17 @@ export default function App() {
               </button>
             </div>
 
+            {/* Doctor Visit Prep Sheet — opens the slide-over drawer on demand */}
+            <button
+              onClick={() => setDrawerOpen(true)}
+              aria-label={`Open doctor visit sheet, ${sheetCount} symptoms selected`}
+              className="flex h-9 items-center gap-2 rounded-full border border-primary/40 bg-primary-soft px-3.5 text-[13px] font-bold text-primary-ink transition hover:bg-primary hover:text-white active:scale-[0.97]"
+            >
+              <ClipboardList size={16} aria-hidden />
+              <span className="hidden sm:inline">Prep Sheet</span>
+              <span key={sheetCount} className="animate-pop-in rounded-full bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold text-white tnum">{sheetCount}</span>
+            </button>
+
             {/* Theme toggle */}
             <button
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -174,21 +186,22 @@ export default function App() {
       {/* Slim medical safety notice */}
       <DisclaimerBanner />
 
-      {/* -- 2-column asymmetric workspace (68% / 32%) -- */}
-      <div className="mx-auto flex max-w-[1400px] items-start gap-8 px-6">
-        <div className="min-w-0 flex-1">
+      {/* -- Main canvas (prep sheet is an on-demand drawer, not a column) -- */}
+      <div className="mx-auto max-w-[1400px] px-6">
+        <div className="min-w-0">
           {tab === 'explore' && (
             <main>
               {/* Hero */}
               <section className="animate-fade-up pt-8">
-                <p className="font-mono text-[11px] font-bold tracking-widest text-primary-ink">CLINICAL EDUCATION / MYTH CHECKING / VISIT PREP</p>
-                <h1 className="mt-2.5 font-display text-[32px] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-[40px]">
-                  Symptoms, checked against evidence.
+                <p className="font-mono text-[11px] font-bold tracking-widest text-primary-ink">EVIDENCE, IN PLAIN ENGLISH</p>
+                <h1 className="display-tight mt-3 max-w-3xl font-display text-[38px] font-semibold leading-[1.04] text-ink sm:text-[52px]">
+                  Symptoms, checked<br className="hidden sm:block" /> against{' '}
+                  <em className="font-serif font-medium italic tracking-normal text-primary-ink">evidence.</em>
                 </h1>
-                <p className="mt-2.5 whitespace-nowrap text-[15px] text-dim max-lg:whitespace-normal">
-                  Myth-checked guidance, red-flag clarity, and a visit sheet that writes itself. Zero login.
+                <p className="mt-4 max-w-xl text-[16px] leading-[1.7] text-dim">
+                  Separate viral remedies from what actually works — then walk into your appointment with a clear, one-page brief. No account. Nothing leaves your device.
                 </p>
-                <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px] font-bold">
+                <div className="tnum mt-5 flex flex-wrap gap-2 font-mono text-[11px] font-bold">
                   <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.debunked.badge}`}>{counts.debunked} DEBUNKED MYTHS</span>
                   <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.context.badge}`}>{counts.context} CONTEXT MATTERS</span>
                   <span className={`rounded-full border px-3 py-1 ${VERDICT_STYLES.backed.badge}`}>{counts.backed} EVIDENCE-BACKED</span>
@@ -203,7 +216,7 @@ export default function App() {
                       ref={searchRef}
                       id="topic-search" value={search} onChange={(e) => setSearch(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Escape') setSearch(''); }}
-                      placeholder="Search symptoms, myths, red flags..."
+                      placeholder="Search a symptom, a myth, or a worry..."
                       className="w-full rounded-xl bg-transparent py-3 pl-11 pr-14 text-[15px] text-ink placeholder:text-faint focus:outline-none"
                     />
                     <kbd aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-md border border-line bg-raised px-2 py-0.5 font-mono text-xs font-bold text-faint">/</kbd>
@@ -221,7 +234,7 @@ export default function App() {
               {/* Body-system cards (5-column) */}
               <section aria-label="Quick select by body system" className="pt-8">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">BODY SYSTEM</h2>
+                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">START WITH A BODY SYSTEM</h2>
                   {bodyRegion && (
                     <button onClick={() => setBodyRegion(null)} className="font-mono text-[11px] font-bold text-primary-ink underline underline-offset-2 hover:text-primary">
                       CLEAR FILTER
@@ -252,7 +265,7 @@ export default function App() {
               {/* Featured Myth Check */}
               <section className="pt-8" aria-label="Featured myth check">
                 <div className="mb-3 flex items-center justify-between gap-3">
-                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">MYTH CHECK OF THE MOMENT</h2>
+                  <h2 className="font-mono text-[11px] font-bold tracking-widest text-faint">ONE MYTH, CHECKED</h2>
                   <button
                     onClick={() => setFeaturedIdx((i) => i + 1)}
                     className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 font-mono text-[11px] font-bold text-dim transition hover:border-primary hover:text-primary-ink active:scale-[0.97]"
@@ -299,7 +312,7 @@ export default function App() {
                     <button onClick={clearFilters} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-strong">Clear all filters</button>
                   </div>
                 ) : (
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {filtered.map((m) => {
                       const v = VERDICT_STYLES[m.verdict];
                       const inSheet = prep.state.selectedSymptoms.includes(m.title);
@@ -336,7 +349,7 @@ export default function App() {
                             <span className="flex items-center gap-2.5">
                               <button
                                 type="button" aria-pressed={inSheet} aria-label={inSheet ? `Remove ${m.title} from sheet` : `Add ${m.title} to sheet`}
-                                onClick={(e) => { e.stopPropagation(); prep.toggleSymptom(m.title); if (!inSheet) setDrawerOpen(true); }}
+                                onClick={(e) => { e.stopPropagation(); prep.toggleSymptom(m.title); }}
                                 className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-bold transition active:scale-[0.96] ${inSheet ? 'bg-primary text-white' : 'border border-primary/50 bg-primary-soft text-primary-ink hover:bg-primary hover:text-white'}`}
                               >
                                 {inSheet ? <Check size={13} strokeWidth={3} aria-hidden /> : <Plus size={13} strokeWidth={3} aria-hidden />}
@@ -359,7 +372,7 @@ export default function App() {
                   {[
                     ['01', 'Guess, then check', 'Every Myth Check hides the verdict until you call True or Myth — then shows evidence confidence and PubMed/OpenFDA sources.'],
                     ['02', 'Spot red flags fast', 'A high-visibility red-flag panel tops every clinical breakdown. Red flag present? Get care now — do not wait.'],
-                    ['03', 'Arrive prepared', 'Your Doctor Visit Prep Sheet fills in live as you explore. One tap exports the PDF to hand your doctor.'],
+                    ['03', 'Arrive prepared', 'Tap Prep Sheet (top right) anytime. It fills in as you explore, and exports to a one-page PDF for your doctor.'],
                   ].map(([n, t, d]) => (
                     <div key={t} className="rounded-3xl border border-line bg-surface p-5">
                       <p className="font-mono text-[11px] font-bold tracking-widest text-primary-ink">{n}</p>

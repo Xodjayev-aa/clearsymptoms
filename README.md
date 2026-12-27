@@ -78,3 +78,9 @@ Vitest + Testing Library (`src/lib/clearsymptom.test.tsx`, 21 tests) verify:
 - State is entirely client-side React state; prep-sheet contents never leave the device except via the user's own export.
 - Research lookup uses 9s abort timeouts and treats OpenFDA 404 (no match) as “no results”, not an outage.
 - Design: calm clinical-editorial — off-white/slate surfaces, teal & emerald evidence pills, rose myth badges, amber/red red-flag alerts. Solid colors only.
+
+
+## Prep Sheet drawer + editorial typography (2026-12-27, iteration 4)
+
+- **Doctor Visit Prep Sheet is now on-demand**: it no longer occupies a persistent column on desktop. It is a slide-over drawer (overlay) on every screen size, opened from the header **Prep Sheet** button (with a symptom-count badge) or the mobile floating button. Adding a symptom from a card quietly updates the count and does not interrupt browsing; adding from a symptom's Clinical Breakdown opens the drawer so you land directly on your sheet.
+- **Typography**: single Inter family for UI text (Linear-style: tighter -0.02em tracking at display sizes, tabular numerals via `.tnum` for counts/severity), with one Fraunces italic serif accent word in the hero headline. Plain-language microcopy throughout (e.g. "Start with a symptom", "Tell your doctor clearly").

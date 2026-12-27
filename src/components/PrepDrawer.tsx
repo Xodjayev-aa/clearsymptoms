@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, ClipboardList, Copy, Eraser, FileDown, Plus, X } from 'lucide-react';
 import { MODULES } from '../data/modules';
 import type { VisitPrep } from '../lib/useVisitPrep';
@@ -26,12 +26,16 @@ export function severityWord(v: number) {
 }
 
 /**
- * Doctor Visit Prep Sheet — sticky right column on desktop (in the 2-column
- * workspace), slide-over drawer on smaller screens. Single DOM node.
+ * Doctor Visit Prep Sheet — a temporary slide-over drawer (all viewports).
+ * Hidden until opened from the header button / floating button; closes via
+ * scrim tap, the X button, or Escape. Secondary tools belong in drawers,
+ * not persistent sidebars, so the main canvas stays clean.
  */
 export function PrepDrawer({ prep, open, onClose }: Props) {
   const { state, setField, toggleSymptom, toggleTrigger, clearAll, summary, text, markdown } = prep;
   const [copied, setCopied] = useState(false);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
   const [addFilter, setAddFilter] = useState('');
 
   const copySummary = async () => {
@@ -54,18 +58,18 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
         <button
           aria-label="Close doctor visit sheet"
           onClick={onClose}
-          className="no-print animate-fade-in fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px] lg:hidden"
+          className="no-print animate-fade-in fixed inset-0 z-40 bg-black/60 backdrop-blur-[3px]"
         />
       )}
 
       <aside
         aria-label="Doctor Visit Prep Sheet"
         data-testid="prep-drawer"
+        data-open={open ? 'true' : 'false'}
         className={[
-          'no-print z-50 flex flex-col overflow-hidden rounded-none border-line bg-surface shadow-2xl transition-transform duration-300',
-          'fixed inset-y-0 right-0 w-full max-w-md border-l',
-          open ? 'translate-x-0' : 'translate-x-full lg:translate-x-0',
-          'lg:static lg:h-fit lg:max-h-[calc(100vh-11rem)] lg:w-full lg:rounded-3xl lg:border lg:shadow-[0_8px_40px_-16px_rgba(0,0,0,0.45)]',
+          'no-print z-50 flex flex-col overflow-hidden border-l border-line bg-surface shadow-2xl transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'fixed inset-y-0 right-0 w-full max-w-md',
+          open ? 'visible translate-x-0' : 'invisible translate-x-full',
         ].join(' ')}
       >
         {/* Header */}
@@ -74,12 +78,15 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
             <h2 className="flex items-center gap-2 font-display text-[16px] font-extrabold tracking-tight text-ink">
               <ClipboardList size={19} className="text-primary-ink" aria-hidden /> Doctor Visit Prep Sheet
             </h2>
-            <p className="mt-1 flex items-center gap-2 font-mono text-[10px] tracking-wide text-faint">
+            <p className="mt-1 text-[12.5px] leading-relaxed text-dim">
+              A one-page brief for your doctor. Updates as you explore — saved only on this device.
+            </p>
+            <p className="mt-1.5 flex items-center gap-2 font-mono text-[10px] tracking-wide text-faint">
               <span className="rounded-full bg-primary px-2 py-0.5 font-bold text-white">{state.selectedSymptoms.length} SELECTED</span>
-              LIVE / ON-DEVICE ONLY
+              LIVE PREVIEW BELOW
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close sheet" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-dim transition hover:text-ink lg:hidden">
+          <button ref={closeRef} onClick={onClose} aria-label="Close sheet" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-dim transition hover:border-danger/50 hover:text-danger">
             <X size={15} aria-hidden />
           </button>
         </div>
@@ -89,9 +96,12 @@ export function PrepDrawer({ prep, open, onClose }: Props) {
           <div>
             <span className={labelCls}>SYMPTOMS TO RAISE</span>
             {state.selectedSymptoms.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line-strong bg-raised px-3 py-3 text-[13px] leading-relaxed text-faint">
-                Nothing checked yet — tap <strong className="text-dim">Add</strong> on any symptom card, or pick one below.
-              </p>
+              <div className="rounded-xl border border-dashed border-line-strong bg-raised px-3.5 py-3">
+                <p className="font-display text-[13.5px] font-bold text-dim">Nothing here yet.</p>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-faint">
+                  As you explore, add anything that sounds familiar. When you are ready, export a tidy one-page brief for your doctor.
+                </p>
+              </div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {state.selectedSymptoms.map((t) => (

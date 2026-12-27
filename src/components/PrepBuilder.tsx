@@ -17,8 +17,8 @@ const DURATION_SUGGESTIONS = [
 interface Props { prep: VisitPrep; }
 
 /**
- * Full-page visit-prep form (controlled by shared App state, so the sticky
- * Doctor Visit Prep Sheet updates with every keystroke).
+ * Full-page visit-prep form (controlled by shared App state, so the
+ * Doctor Visit Prep Sheet drawer updates with every keystroke).
  */
 export function PrepBuilder({ prep }: Props) {
   const { state, setField, toggleSymptom, toggleTrigger } = prep;
@@ -35,8 +35,8 @@ export function PrepBuilder({ prep }: Props) {
           <ClipboardList size={22} className="text-primary-ink" aria-hidden /> What to Tell Your Doctor — Visit Prep Builder
         </h2>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-dim">
-          Short appointments are easy to freeze in. Fill this in and hand over the sheet — your{' '}
-          <strong className="text-ink">Doctor Visit Prep Sheet updates live</strong> in the panel beside this form (on phones, tap the floating button). Nothing is uploaded; exports are generated on your device.
+          Short appointments are easy to freeze in. Fill this in, then open your{' '}
+          <strong className="text-ink">Prep Sheet</strong> (top right, anytime) to preview and export a one-page brief. It updates with every change here. Nothing is uploaded; exports are generated on your device.
         </p>
       </div>
 
